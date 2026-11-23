@@ -8,3 +8,4 @@
 -keep class com.drgenz.MedList { *; }
 -keep class com.drgenz.MedCondition { *; }
 -keep class com.drgenz.MainActivity { *; }
+-keep class com.drgenz.BackCompat { *; }
