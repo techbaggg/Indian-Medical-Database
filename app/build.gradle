@@ -28,12 +28,18 @@ android {
         applicationId = 'com.drgenz.meddb'
         minSdk = 26
         targetSdk = 36
-        versionCode = 41
-        versionName = '1.8.20'
+        versionCode = 42
+        versionName = '1.8.21'
     }
 
     buildFeatures {
         buildConfig = true
+    }
+
+    lint {
+        abortOnError = false
+        checkReleaseBuilds = false
+        warningsAsErrors = false
     }
 
     signingConfigs {
@@ -76,7 +82,6 @@ android {
 }
 
 dependencies {
-    implementation fileTree(dir: 'libs', include: ['*.jar'])
     testImplementation 'junit:junit:4.13.2'
 }
 

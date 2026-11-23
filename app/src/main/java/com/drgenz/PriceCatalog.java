@@ -1,6 +1,7 @@
 package com.drgenz;
 
 import android.content.Context;
+import android.util.Log;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
@@ -59,7 +60,9 @@ public final class PriceCatalog {
                 }
                 return !c.full();
             });
-        } catch (Throwable ignored) { }
+        } catch (Throwable t) {
+            Log.w("DrGenZ", "Price search failed", t);
+        }
         return c.results();
     }
 
@@ -82,6 +85,7 @@ public final class PriceCatalog {
                 });
             }
         } catch (Throwable t) {
+            Log.w("DrGenZ", "Price searchAll failed", t);
             return null;
         }
         return c.results();
@@ -99,7 +103,9 @@ public final class PriceCatalog {
                 }
                 return true;
             });
-        } catch (Throwable ignored) { }
+        } catch (Throwable t) {
+            Log.w("DrGenZ", "Price sameName failed", t);
+        }
         return n[0] == 0 ? new double[]{1, it.mrp, it.mrp} : new double[]{n[0], lo[0], hi[0]};
     }
 
@@ -130,6 +136,7 @@ public final class PriceCatalog {
             }
             return out;
         } catch (Throwable t) {
+            Log.w("DrGenZ", "Price searchAll failed", t);
             return null;
         }
     }
@@ -151,6 +158,7 @@ public final class PriceCatalog {
                 });
             }
         } catch (Throwable t) {
+            Log.w("DrGenZ", "Price searchAll failed", t);
             return null;
         }
         return f;
@@ -170,7 +178,9 @@ public final class PriceCatalog {
                 int sp = line.indexOf(' ');
                 if (sp > 0) { try { v.put(line.substring(0, sp), Integer.parseInt(line.substring(sp + 1).trim())); } catch (NumberFormatException ignored) { } }
             }
-        } catch (Throwable ignored) { }
+        } catch (Throwable t) {
+            Log.w("DrGenZ", "Price vocabulary failed", t);
+        }
         vocabulary = v;
         return v;
     }

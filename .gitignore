@@ -4,6 +4,14 @@ app/build/
 local.properties
 keystore.properties
 *.jks
+*.keystore
+*.apk
+*.aab
 dist/
 .idea/
 *.iml
+captures/
+.externalNativeBuild/
+.cxx/
+.DS_Store
+

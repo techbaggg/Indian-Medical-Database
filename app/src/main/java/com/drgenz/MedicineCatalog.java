@@ -165,6 +165,7 @@ public final class MedicineCatalog {
         try{
             scan(loadShard(ctx,shardFor(q)),q,limit,out);
         }catch(Throwable t){   // includes OutOfMemoryError: never take the app down
+            android.util.Log.w("DrGenZ", "MedicineCatalog search failed", t);
             synchronized(LOCK){cache=null;}
         }
         return out;
@@ -218,6 +219,7 @@ public final class MedicineCatalog {
             }
             return true;
         }catch(Throwable t){   // includes OutOfMemoryError: never take the app down
+            android.util.Log.w("DrGenZ", "MedicineCatalog scanRows failed", t);
             synchronized(LOCK){cache=null;}
             return false;
         }
