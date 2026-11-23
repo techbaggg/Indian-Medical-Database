@@ -66,4 +66,31 @@ public class MedListTest {
         assertFalse(MedList.anyPriced(cands, null));
         assertEquals(4, MedList.entries(cands, null).size());
     }
+
+    @Test public void sideEffectsAreAddedToTheEntryOnScreenAndInSpeech() {
+        String[] e = MedList.entry("Dolo 650 Tablet", "Analgesic", null);
+        String[] w = MedList.withSideEffects(e, new String[]{"Stomach pain", "", "Nausea", "NA", "Nausea", "Vomiting"}, 4);
+        assertEquals("Type: Analgesic\n    Side effects: Stomach pain, Nausea, Vomiting", w[1]);
+        assertEquals("type Analgesic, side effects stomach pain, nausea, and vomiting".replace("stomach", "Stomach").replace("nausea", "Nausea").replace("vomiting", "Vomiting"), w[2]);
+    }
+
+    @Test public void onlyTheFirstFewSideEffectsAreListedAndMoreIsMentioned() {
+        String[] w = MedList.withSideEffects(MedList.entry("A", "", null), new String[]{"a1", "a2", "a3", "a4", "a5"}, 4);
+        assertEquals("Side effects: a1, a2, a3, a4 and more", w[1]);
+        assertTrue(w[2].endsWith("and more"));
+    }
+
+    @Test public void noSideEffectsLeavesTheEntryUnchanged() {
+        String[] e = MedList.entry("A", "Cough", null);
+        assertSame(e, MedList.withSideEffects(e, null, 4));
+        assertSame(e, MedList.withSideEffects(e, new String[]{"", "NA", null}, 4));
+    }
+
+    @Test public void entriesUseTheSideEffectsOfEachMedicine() {
+        java.util.Map<String, String[]> sides = new HashMap<>();
+        sides.put("dolo 650 tablet", new String[]{"Nausea"});
+        List<String[]> out = MedList.entries(Arrays.asList(new String[]{"Dolo 650 Tablet", "Analgesic"}, new String[]{"Other Tablet", ""}), null, sides);
+        assertTrue(out.get(0)[1].contains("Side effects: Nausea"));
+        assertFalse(out.get(1)[1].contains("Side effects"));
+    }
 }

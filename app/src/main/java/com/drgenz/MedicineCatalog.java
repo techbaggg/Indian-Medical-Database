@@ -11,7 +11,13 @@ import javax.crypto.spec.GCMParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
 
 /**
- * Protected, read-only medicine catalogue (AES-GCM encrypted, gzip-compressed shards, never copied into clinic.db).
+ * Read-only medicine catalogue (AES-GCM encrypted, gzip-compressed shards, never copied into clinic.db).
+ *
+ * SECURITY NOTE: the encryption only obscures the data inside the APK (it stops casual unzipping). It is NOT protection against
+ * a determined person: the app must be able to decrypt offline, so the key is necessarily recoverable from the app itself
+ * (it is rebuilt from S0..S3 below). Do not describe this catalogue as secret or protected. Real access control would need the
+ * data to stay on a server behind a login, which would end offline use. The source data is Apache-2.0 licensed
+ * (see assets/THIRD_PARTY_LICENSES).
  *
  * Speed / memory fixes:
  *  - the last decrypted shard is kept (soft reference) as raw bytes, so typing letter after letter does not
@@ -166,13 +172,20 @@ public final class MedicineCatalog {
 
     // ---- Added for the illness search ("medicines for fever"): scans ALL shards, not just one letter ----
     public interface RowVisitor { void visit(String name,String actionClass,String[] uses); }
+    /** Like RowVisitor, and also gets the row's side effects (up to 42, empty strings where there is none). */
+    public interface RowVisitorFull { void visit(String name,String actionClass,String[] uses,String[] sideEffects); }
 
     /**
      * Streams every medicine whose raw row text contains one of the needles (lower-case ASCII, matched ignoring case).
      * Only those rows are parsed, so a whole-catalogue pass stays fast. Returns false when cancelled or when a shard
      * could not be read (never throws).
      */
-    public static boolean scanRows(Context ctx,List<String> needles,RowVisitor visitor,java.util.concurrent.atomic.AtomicBoolean cancel){
+    public static boolean scanRows(Context ctx,List<String> needles,final RowVisitor visitor,java.util.concurrent.atomic.AtomicBoolean cancel){
+        return scanRowsFull(ctx,needles,(n,a,u,s)->visitor.visit(n,a,u),cancel);
+    }
+
+    /** Same pass as scanRows, but the visitor also receives each matching row's side effects. */
+    public static boolean scanRowsFull(Context ctx,List<String> needles,RowVisitorFull visitor,java.util.concurrent.atomic.AtomicBoolean cancel){
         byte[][] nd=new byte[needles.size()][];
         boolean[] first=new boolean[256];
         for(int i=0;i<nd.length;i++){nd[i]=needles.get(i).toLowerCase(Locale.ROOT).getBytes(StandardCharsets.UTF_8); if(nd[i].length>0)first[nd[i][0]&0xFF]=true;}
@@ -186,6 +199,7 @@ public final class MedicineCatalog {
                 String[] hdr=splitCsv(new String(d,0,he,StandardCharsets.UTF_8));
                 int ni=indexOf(hdr,"name"), ai=indexOf(hdr,"Action Class");
                 int[] ui=new int[5]; for(int i=0;i<5;i++)ui[i]=indexOf(hdr,"use"+i);
+                int[] si=new int[42]; for(int i=0;i<42;i++)si[i]=indexOf(hdr,"sideEffect"+i);
                 int pos=e+1, rows=0;
                 while(pos<len){
                     e=nl(d,pos,len); if(e<0)e=len;
@@ -194,7 +208,9 @@ public final class MedicineCatalog {
                         String[] f=splitCsv(new String(d,pos,end-pos,StandardCharsets.UTF_8));
                         String[] uses=new String[5];
                         for(int i=0;i<5;i++)uses[i]=(ui[i]>=0&&ui[i]<f.length)?nz(f[ui[i]]):"";
-                        visitor.visit((ni>=0&&ni<f.length)?nz(f[ni]):"",(ai>=0&&ai<f.length)?nz(f[ai]):"",uses);
+                        String[] sides=new String[42];
+                        for(int i=0;i<42;i++)sides[i]=(si[i]>=0&&si[i]<f.length)?nz(f[si[i]]):"";
+                        visitor.visit((ni>=0&&ni<f.length)?nz(f[ni]):"",(ai>=0&&ai<f.length)?nz(f[ai]):"",uses,sides);
                     }
                     pos=e+1;
                     if((++rows&2047)==0 && cancel!=null && cancel.get())return false;

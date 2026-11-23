@@ -1,1 +1,1 @@
-DrGenZ protected medicine catalogue. AES-GCM encrypted, gzip-compressed shards. Source: all_medicine databased.csv. Runtime reader searches by first character of medicine name. Read-only; not stored in clinic.db or exports.
+DrGenZ medicine catalogue. AES-GCM encrypted (obfuscation only: the key ships inside the app, so this is not real protection), gzip-compressed shards. Source: all_medicine databased.csv. Runtime reader searches by first character of medicine name. Read-only; not stored in clinic.db or exports.

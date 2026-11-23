@@ -239,11 +239,19 @@ public class MainActivity extends Activity {
     }
 
     // ---------------- Questions: spoken or typed ----------------
+    /**
+     * Same workflow on the Indian Medical Database screen and the Indian Medicine Prices screen:
+     * a money question goes to the price answer; an illness ("medicines for fever") goes to the illness list (form question,
+     * then medicines with strength, maker and MRP); anything else is a medicine / brand / ingredient name, which gives a list
+     * to choose from and then ONE details card (uses, composition, side effects, price).
+     */
     void askQuestion(int db, String text) {
-        if (PriceQuery.looksLikePrice(text)) db = 3;
+        boolean money = PriceQuery.looksLikePrice(text);
+        if (money) db = 3;
         medVoiceDb = db;
-        if (db == 3) priceVoiceAnswer(text);
-        else if (!routeIllness(text, 0)) medicineVoiceAnswer(0, text);
+        if (money) { priceVoiceAnswer(text); return; }
+        if (routeIllness(text, 0)) return;
+        if (db == 3) priceVoiceAnswer(text); else medicineVoiceAnswer(0, text);
     }
 
     boolean routeIllness(String spoken, int db) {
@@ -259,6 +267,28 @@ public class MainActivity extends Activity {
 
     AlertDialog followDialog;
     List<String> followConds; int followHint; boolean followVoice = false;
+
+    // ---- Dialog stack: a details card opened from a list dialog used to sit ON TOP of that list, so two "Close" buttons were
+    // on screen and the person had to press Close twice. Now the dialog underneath is hidden while a newer one is open (so there
+    // is exactly one Close), and it comes back when the newer one is closed.
+    final ArrayList<android.app.Dialog> dlgStack = new ArrayList<>();
+
+    AlertDialog showDlg(AlertDialog.Builder b, boolean follow) {
+        final AlertDialog d = b.create();
+        d.setOnDismissListener(x -> {
+            askStopAudio();
+            dlgStack.remove(x);
+            if (followDialog == x) followDialog = null;
+            if (!dlgStack.isEmpty() && !isFinishing() && !isDestroyed()) {
+                try { dlgStack.get(dlgStack.size() - 1).show(); } catch (Throwable ignored) { }
+            }
+        });
+        if (!dlgStack.isEmpty()) { try { dlgStack.get(dlgStack.size() - 1).hide(); } catch (Throwable ignored) { } }
+        dlgStack.add(d);
+        if (follow) followDialog = d;
+        d.show();
+        return d;
+    }
 
     void indianIllness(List<String> conds, String form) {
         if (form.isEmpty()) {
@@ -326,11 +356,8 @@ public class MainActivity extends Activity {
         });
         box.addView(mic);
         ScrollView formScroll = new ScrollView(this); formScroll.addView(box);
-        final AlertDialog dlg = new AlertDialog.Builder(this).setTitle("Medicines by illness").setView(formScroll)
-                .setPositiveButton("Close", null).setNeutralButton("Speak again", null)
-                .setOnDismissListener(d -> { askStopAudio(); if (followDialog == d) followDialog = null; }).create();
-        followDialog = dlg;
-        dlg.show();
+        final AlertDialog dlg = showDlg(new AlertDialog.Builder(this).setTitle("Medicines by illness").setView(formScroll)
+                .setPositiveButton("Close", null).setNeutralButton("Speak again", null), true);
         dlg.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v -> askSay(ASK_FORM_SPOKEN));
         askSay(ASK_FORM_SPOKEN);
     }
@@ -344,11 +371,15 @@ public class MainActivity extends Activity {
         wait.show();
         catalogExec.execute(() -> {
             List<String[]> cands = null; Map<String, List<PriceItem>> prices = null; boolean ok = false;
+            final Map<String, String[]> sides = new HashMap<>();   // side effects of the matching medicines, read in the same pass
             try {
                 List<MedCondition.Query> qs = new ArrayList<>();
                 for (String c : conds) qs.add(MedCondition.query(c, form));
                 final MedCondition.IndianScan sc = new MedCondition.IndianScan(qs);
-                ok = sc.needles().isEmpty() || MedicineCatalog.scanRows(this, sc.needles(), (name, action, uses) -> sc.accept(name, action, uses), cancel);
+                ok = sc.needles().isEmpty() || MedicineCatalog.scanRowsFull(this, sc.needles(), (name, action, uses, se) -> {
+                    sc.accept(name, action, uses);
+                    if (sides.size() < 40000) sides.put(PriceLogic.norm(name), Arrays.copyOf(se, 8));   // 8 is plenty for a list line
+                }, cancel);
                 if (ok) {
                     cands = MedCondition.candidates(sc, 150);
                     if (!cands.isEmpty()) {
@@ -358,25 +389,26 @@ public class MainActivity extends Activity {
                     }
                 }
             } catch (Throwable ignored) { ok = false; }
-            final boolean fok = ok; final List<String[]> fc = cands; final Map<String, List<PriceItem>> fp = prices;
+            final boolean fok = ok; final List<String[]> fc = cands; final Map<String, List<PriceItem>> fp = prices; final Map<String, String[]> fs = sides;
             postUi(() -> {
                 try { wait.dismiss(); } catch (Throwable ignored) { }
                 if (isFinishing() || isDestroyed() || cancel.get()) return;
                 if (!fok) { toast("The search could not be completed. Please try again."); return; }
                 if (fc == null || fc.isEmpty()) {
                     String msg = "No medicines listed for " + String.join(" and ", conds) + " in the chosen form.";
-                    new AlertDialog.Builder(this).setTitle("Medicines by illness").setMessage(msg).setPositiveButton("Close", null).show();
+                    showDlg(new AlertDialog.Builder(this).setTitle("Medicines by illness").setMessage(msg).setPositiveButton("Close", null), false);
                     return;
                 }
-                showMedicineList(conds, form, fc, fp);
+                showMedicineList(conds, form, fc, fp, fs);
             });
         });
     }
 
-    void showMedicineList(List<String> conds, String form, List<String[]> cands, Map<String, List<PriceItem>> prices) {
+    void showMedicineList(List<String> conds, String form, List<String[]> cands, Map<String, List<PriceItem>> prices, Map<String, String[]> sides) {
         boolean priced = MedList.anyPriced(cands, prices);
-        List<String[]> entries = MedList.entries(cands, prices);
-        String footer = MED_DISCLAIMER + (priced ? " " + PriceLogic.PRICE_DISCLAIMER : "");
+        List<String[]> entries = MedList.entries(cands, prices, sides);
+        String footer = "To see uses, chemical composition, side effects and price of one medicine, type or say its name.\n\n"
+                + MED_DISCLAIMER + (priced ? " " + PriceLogic.PRICE_DISCLAIMER : "");
         List<String[]> pages = MedPages.pages(entries, 0, 10, 10, footer, MedCondition.SAFETY_SPOKEN + " " + MedCondition.ADVICE);
         String what = String.join(" and ", conds);
         String title = "Medicines for " + what + (form.isEmpty() ? "" : " (" + form + ")");
@@ -399,10 +431,8 @@ public class MainActivity extends Activity {
 
     void medicineCard(String title, String message, final String speech) {
         askWarmTts();
-        final AlertDialog dlg = new AlertDialog.Builder(this).setTitle(title).setMessage(message)
-                .setPositiveButton("Close", null).setNeutralButton("Speak again", null).setNegativeButton("Stop", null)
-                .setOnDismissListener(d -> askStopAudio()).create();
-        dlg.show();
+        final AlertDialog dlg = showDlg(new AlertDialog.Builder(this).setTitle(title).setMessage(message)
+                .setPositiveButton("Close", null).setNeutralButton("Speak again", null).setNegativeButton("Stop", null), false);
         dlg.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v -> askSay(speech));
         dlg.getButton(AlertDialog.BUTTON_NEGATIVE).setOnClickListener(v -> askStopAudio());
         askSay(speech);
@@ -436,14 +466,9 @@ public class MainActivity extends Activity {
         final boolean hasMore = more != null && next < more.size();
         final String say = hasMore ? spoken + " " + ASK_MORE : spoken;
         final AlertDialog.Builder b = new AlertDialog.Builder(this).setTitle(title).setMessage(screen)
-                .setPositiveButton("Close", null).setNeutralButton("Speak again", null)
-                .setOnDismissListener(d -> { askStopAudio(); if (followDialog == d) followDialog = null; });
-        if (hasMore) {
-            b.setNegativeButton("Show more", (d, w) -> openMorePage(more, next));
-        }
-        final AlertDialog dlg = b.create();
-        followDialog = dlg;
-        dlg.show();
+                .setPositiveButton("Close", null).setNeutralButton("Speak again", null);
+        if (hasMore) b.setNegativeButton("Show more", null);
+        final AlertDialog dlg = showDlg(b, true);
         dlg.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v -> askSay(say));
         if (hasMore) dlg.getButton(AlertDialog.BUTTON_NEGATIVE).setOnClickListener(v -> openMorePage(more, next));
         askSay(say);
@@ -557,14 +582,16 @@ public class MainActivity extends Activity {
 
     @Override protected void onActivityResult(int r, int code, Intent data) {
         super.onActivityResult(r, code, data);
-        if (r == REQ_GOOGLE_SPEECH && code == RESULT_OK && data != null) {
+        if (r != REQ_GOOGLE_SPEECH) return;
+        if (code == RESULT_OK && data != null) {
             ArrayList<String> values = data.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS);
-            if (values != null && !values.isEmpty()) handleRecognizedVoice(values.get(0));
+            if (values != null && !values.isEmpty()) { handleRecognizedVoice(values.get(0)); return; }
         }
+        followVoice = false;   // cancelled or nothing heard: the next question must not be taken as the answer to "which form?"
     }
 
     void shell(String name) {
-        screenKind = 1; priceBox = null; priceRun = null; syncBack();
+        screenKind = 1; priceBox = null; priceRun = null; medVoiceBox = null; medVoiceRun = null; syncBack();
         root = new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL); root.setBackgroundColor(navy); root.setFocusableInTouchMode(true);
         LinearLayout head = new LinearLayout(this); head.setOrientation(LinearLayout.VERTICAL);
         head.setPadding(dp(8), dp(6), dp(8), dp(6)); head.setBackgroundColor(navy);
@@ -670,10 +697,13 @@ public class MainActivity extends Activity {
     View indianRow(final Map<String, String> m) {
         final String name = nz(m.get("name"));
         String ther = nz(m.get("Therapeutic Class"));
-        String line1 = ther.isEmpty() ? "" : "Therapeutic: " + ther;
+        List<String> useList = new ArrayList<>();
+        for (int i = 0; i < 2; i++) { String u = nz(m.get("use" + i)); if (!u.isEmpty() && !useList.contains(u)) useList.add(u); }
+        String line1 = !useList.isEmpty() ? "Used for: " + String.join(", ", useList) : (ther.isEmpty() ? "" : "Therapeutic: " + ther);
         String action = nz(m.get("Action Class"));
         String chem = nz(m.get("Chemical Class"));
-        String line2 = (!action.isEmpty() ? "Action: " + MedCondition.groupLabel(action) : "") + (!chem.isEmpty() ? " · Chemical: " + chem : "");
+        String line2 = (!useList.isEmpty() && !ther.isEmpty() ? "Therapeutic: " + ther + " · " : "")
+                + (!action.isEmpty() ? "Action: " + MedCondition.groupLabel(action) : "") + (!chem.isEmpty() ? " · Chemical: " + chem : "");
         View.OnClickListener open = v -> indianCardAsync(m);
         return compactRow(name, line1, line2, open, miniAction("👁", "Details", open));
     }
@@ -684,14 +714,40 @@ public class MainActivity extends Activity {
                 miniAction("👁", "Details", open), miniAction("💸", "Cheaper", v -> priceCheaperAsync(it)));
     }
 
-    void indianCardAsync(final Map<String, String> m) {
+    /** Details of a medicine chosen on the Indian Medical Database screen: the same card as the Prices screen. */
+    void indianCardAsync(final Map<String, String> m) { openCard(nz(m.get("name")), m, null); }
+
+    /** Catalogue record whose name is exactly this name (uses, side effects, classes), or null. Call on a background thread. */
+    Map<String, String> exactRecord(String name) {
+        String want = PriceLogic.norm(name);
+        if (want.isEmpty()) return null;
+        try {
+            for (Map<String, String> r : MedicineCatalog.search(this, name.trim(), 100))
+                if (PriceLogic.norm(nz(r.get("name"))).equals(want)) return r;
+        } catch (Throwable ignored) { }
+        return null;
+    }
+
+    /**
+     * THE details card, used by both screens, the voice assistant and the choose lists. Whichever half the caller already has
+     * (catalogue record and/or price listing), the other half is looked up here, so the card always shows: what it is used for,
+     * chemical composition, side effects, classes, price, pack and manufacturer.
+     */
+    void openCard(final String name, final Map<String, String> rec0, final PriceItem p0) {
         askWarmTts();
         catalogExec.execute(() -> {
-            final String norm = PriceLogic.norm(nz(m.get("name")));
-            final List<PriceItem> prices = PriceCatalog.lookup(this, Collections.singleton(norm), null).get(norm);
-            final String speech = MedSpeech.indian(m, MED_DISCLAIMER);
-            final String text = MedSpeech.indian(m, MED_DISCLAIMER) + (prices != null && !prices.isEmpty() ? "\n\nAvailable presentations in price list: " + prices.size() : "");
-            postUi(() -> { if (!isFinishing() && !isDestroyed()) medicineCard(nz(m.get("name")), text, speech); });
+            Map<String, String> rec = rec0; PriceItem p = p0; int same = 0; double lo = 0, hi = 0;
+            try {
+                if (rec == null) rec = exactRecord(name);
+                if (p == null) {
+                    String norm = PriceLogic.norm(name);
+                    Map<String, List<PriceItem>> pm = PriceCatalog.lookup(this, Collections.singleton(norm), null);   // null when the scan failed
+                    if (pm != null) p = MedList.pick(pm.get(norm));
+                }
+                if (p != null) { double[] sn = PriceCatalog.sameName(this, p); same = (int) sn[0]; lo = sn[1]; hi = sn[2]; }
+            } catch (Throwable ignored) { }
+            final MedCard.Card card = MedCard.build(name, rec, p, same, lo, hi, MED_DISCLAIMER, PriceLogic.PRICE_DISCLAIMER);
+            postUi(() -> { if (!isFinishing() && !isDestroyed()) medicineCard(card.title, card.screen, card.spoken); });
         });
     }
 
@@ -726,12 +782,12 @@ public class MainActivity extends Activity {
     View medDisclaimerView() { TextView t = tv("⚠ " + MED_DISCLAIMER, 13); t.setTextColor(0xFFB71C1C); t.setTypeface(null, 3); return t; }
 
     void medicineVoiceStart(int selected) {
-        medVoiceDb = selected; askWarmTts();
-        askSay("Hello. I am DrGenZ, your medical database voice assistant. Tell me the medicine name you want to look up.");
+        medVoiceDb = selected; followVoice = false; askWarmTts();
         startVoiceInput(selected == 3 ? "Ask about a medicine price" : "Which medicine would you like to look up?");
     }
 
     void startVoiceInput(String prompt) {
+        askStopAudio();   // never let the microphone listen to our own voice
         try {
             Intent intent = new Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
             intent.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
@@ -747,12 +803,6 @@ public class MainActivity extends Activity {
             followVoice = false;
             String said = nz(spoken).toLowerCase(Locale.ROOT);
             String f = MedCondition.parseForm(said);
-            if (followHint == 3 && followConds != null && !followConds.isEmpty()) {
-                if (!f.isEmpty()) priceVoiceAnswer(followConds.get(0) + " " + f);
-                else if (said.matches(".*\\b(all|any|every|both|either|whatever|no preference|doesn't matter|does not matter)\\b.*")) priceVoiceAnswer(followConds.get(0));
-                else { toast("Heard: \"" + said + "\". Please choose a form."); askSay("Please choose a medicine form."); }
-                return;
-            }
             if (!f.isEmpty()) chooseForm(followConds, followHint, f);
             else if (said.matches(".*\\b(all|any|every|both|either|whatever|no preference|doesn't matter|does not matter)\\b.*")) chooseForm(followConds, followHint, "");
             else { toast("Heard: \"" + said + "\". Please choose a form."); askSay("Please choose a medicine form."); }
@@ -782,7 +832,7 @@ public class MainActivity extends Activity {
                 for (Map<String, String> m : res) keys.add(PriceLogic.norm(nz(m.get("name"))));
                 final Map<String, List<PriceItem>> pm = PriceCatalog.lookup(this, keys, null);
                 final List<PriceItem> extra = res.size() < 10 ? PriceCatalog.searchAllSmart(this, term, "", 0, 5000, null) : null;
-                postUi(() -> { if (!isFinishing() && !isDestroyed()) medicineVoiceSpeak(term, res, pm, extra, false); });
+                postUi(() -> { if (!isFinishing() && !isDestroyed()) medicineVoiceSpeak(term, res, pm, extra); });
             });
         });
     }
@@ -792,7 +842,7 @@ public class MainActivity extends Activity {
         Hit(Map<String, String> m, PriceItem p) { this.m = m; this.p = p; }
     }
 
-    void medicineVoiceSpeak(String term, List<Map<String, String>> res, final Map<String, List<PriceItem>> pm, List<PriceItem> extra, boolean selectedByUser) {
+    void medicineVoiceSpeak(String term, List<Map<String, String>> res, final Map<String, List<PriceItem>> pm, List<PriceItem> extra) {
         List<Hit> found = new ArrayList<>();
         Set<String> have = new HashSet<>();
         if (res != null) for (Map<String, String> r : res) { found.add(new Hit(r, null)); have.add(PriceLogic.norm(nz(r.get("name")))); }
@@ -803,35 +853,50 @@ public class MainActivity extends Activity {
             String nm = nz(h.m.get("name")); PriceItem pi = prices == null ? null : MedList.pick(prices.get(PriceLogic.norm(nm)));
             return nm + (pi == null ? "" : " " + pi.pack);
         });
-        if (!selectedByUser && !hits.isEmpty()) {
-            LinearLayout choices = new LinearLayout(this); choices.setOrientation(LinearLayout.VERTICAL);
-            choices.addView(tv("Select a medicine to hear its details.", 14));
-            List<java.util.function.Supplier<View>> choiceRows = new ArrayList<>();
-            for (final Hit hit : hits) {
-                final String nm = hit.p != null ? hit.p.name : nz(hit.m.get("name"));
-                final String meta = hit.p != null ? PriceLogic.listLine(hit.p) : nz(hit.m.get("Therapeutic Class"));
-                choiceRows.add(() -> compactRow(nm, meta, "", v -> {
-                    if (hit.p != null) priceCardAsync(hit.p, true);
-                    else medicineVoiceSpeak(term, Collections.singletonList(hit.m), pm, null, true);
-                }, miniAction("👁", "Details", v -> {
-                    if (hit.p != null) priceCardAsync(hit.p, true);
-                    else medicineVoiceSpeak(term, Collections.singletonList(hit.m), pm, null, true);
-                })));
-            }
-            addRowsPaged(choices, choiceRows);
-            new AlertDialog.Builder(this).setTitle("Choose a medicine").setView(new ScrollView(this) {{ addView(choices); }})
-                    .setPositiveButton("Close", null).show();
-            askSay("I found " + hits.size() + " matching medicines. Please select one from the list.");
-            return;
-        }
+        showHits(term, hits, pm);
+    }
+
+    void openHit(Hit h) {
+        if (h.p != null) openCard(h.p.name, null, h.p);
+        else openCard(nz(h.m.get("name")), h.m, null);
+    }
+
+    /**
+     * The ONE answer flow for a medicine name, spoken or typed, on both screens: nothing found -> say so; exactly one match ->
+     * its card straight away; several -> a list to choose from (tablets and capsules first), and the chosen one opens its card.
+     */
+    void showHits(final String term, final List<Hit> hits, final Map<String, List<PriceItem>> pm) {
         if (hits.isEmpty()) {
             String msg = "I could not find " + term + " in the Indian Medical Database. Please check the spelling or try the active ingredient.";
-            new AlertDialog.Builder(this).setTitle("Indian Medical Database").setMessage(msg + "  " + MED_DISCLAIMER).setPositiveButton("Close", null).setOnDismissListener(d -> askStopAudio()).show();
+            showDlg(new AlertDialog.Builder(this).setTitle("Indian Medical Database").setMessage(msg + "  " + MED_DISCLAIMER).setPositiveButton("Close", null), false);
             askSay(msg + " " + MED_DISCLAIMER); return;
         }
-        final Hit top = hits.get(0);
-        if (top.p != null) priceCardAsync(top.p, true);
-        else indianCardAsync(top.m);
+        if (hits.size() == 1) { openHit(hits.get(0)); return; }
+        LinearLayout choices = new LinearLayout(this); choices.setOrientation(LinearLayout.VERTICAL);
+        choices.addView(tv("Select a medicine to see what it is used for, its chemical composition, side effects and price.", 14));
+        List<java.util.function.Supplier<View>> choiceRows = new ArrayList<>();
+        for (final Hit hit : hits) {
+            final String nm = hit.p != null ? hit.p.name : nz(hit.m.get("name"));
+            String meta;
+            if (hit.p != null) meta = PriceLogic.listLine(hit.p);
+            else {
+                PriceItem pi = pm == null ? null : MedList.pick(pm.get(PriceLogic.norm(nm)));
+                String ther = nz(hit.m.get("Therapeutic Class"));
+                meta = (ther.isEmpty() ? "" : ther) + (pi == null ? "" : (ther.isEmpty() ? "" : " · ") + PriceLogic.listLine(pi));
+            }
+            final String line2 = hit.p != null && !hit.p.maker.isEmpty() ? "Manufacturer: " + hit.p.maker : "";
+            final View.OnClickListener open = v -> openHit(hit);
+            if (hit.p != null) {   // price listings keep their "Cheaper" button, as on the Prices screen
+                final PriceItem ref = hit.p;
+                choiceRows.add(() -> compactRow(nm, meta, line2, open, miniAction("👁", "Details", open), miniAction("💸", "Cheaper", v -> priceCheaperAsync(ref))));
+            } else {
+                choiceRows.add(() -> compactRow(nm, meta, line2, open, miniAction("👁", "Details", open)));
+            }
+        }
+        addRowsPaged(choices, choiceRows);
+        ScrollView sv = new ScrollView(this); sv.addView(choices);
+        showDlg(new AlertDialog.Builder(this).setTitle("Choose a medicine").setView(sv).setPositiveButton("Close", null), false);
+        askSay("I found " + hits.size() + " matching medicines. Please select one from the list.");
     }
 
     // ---------------- Indian Medicine Prices Screen ----------------
@@ -921,14 +986,8 @@ public class MainActivity extends Activity {
         addRowsPaged(list, rows);
     }
 
-    void priceCardAsync(final PriceItem it, final boolean medicineScreen) {
-        askWarmTts();
-        catalogExec.execute(() -> {
-            final double[] s = PriceCatalog.sameName(this, it);
-            final String card = PriceLogic.cardText(it, (int) s[0], s[1], s[2]) + "  " + (medicineScreen ? MED_DISCLAIMER + " " : "") + PriceLogic.PRICE_DISCLAIMER;
-            postUi(() -> { if (!isFinishing() && !isDestroyed()) medicineCard(it.name, card, card); });
-        });
-    }
+    /** Details of a price listing: the same card as the Indian Medical Database screen (uses, composition, side effects, price). */
+    void priceCardAsync(final PriceItem it, final boolean medicineScreen) { openCard(it.name, null, it); }
 
     void priceCheaperAsync(final PriceItem ref) {
         if (ref.comp.isEmpty()) { showCheaper(ref, new PriceLogic.CheaperFinder(ref)); return; }
@@ -1028,136 +1087,10 @@ public class MainActivity extends Activity {
         }
         if (q.intent == PriceQuery.CHEAPER) { showCheaper(ref, finder); return; }
 
-        if (q.form.isEmpty()) {
-            final Map<String, String> forms = new LinkedHashMap<>();
-            for (PriceItem it : res) {
-                if (PriceLogic.formMatches(it, "tabcap")) forms.put("tabcap", "Tablet / Capsule");
-                else if (PriceLogic.formMatches(it, "syrup")) forms.put("syrup", "Syrup / Suspension");
-                else if (PriceLogic.formMatches(it, "injection")) forms.put("injection", "Injection");
-                else if (PriceLogic.formMatches(it, "drops")) forms.put("drops", "Drops");
-                else if (PriceLogic.formMatches(it, "cream") || PriceLogic.formMatches(it, "ointment") || PriceLogic.formMatches(it, "gel")) forms.put("cream", "Cream / Ointment / Gel");
-            }
-            if (forms.size() > 1) {
-                promptPriceForm(q.term, res, forms);
-                return;
-            }
-        }
-
-        showPriceResultsDialog(q.term, res);
-    }
-
-    void promptPriceForm(final String term, final List<PriceItem> allItems, final Map<String, String> formsFound) {
-        askWarmTts();
-        LinearLayout box = new LinearLayout(this);
-        box.setOrientation(LinearLayout.VERTICAL);
-        box.setPadding(dp(16), dp(10), dp(16), dp(10));
-
-        TextView title = tv("Which form would you like for " + term + "?", 16);
-        title.setTypeface(null, 1);
-        title.setTextColor(0xFF087F8C);
-        box.addView(title);
-
-        for (Map.Entry<String, String> entry : formsFound.entrySet()) {
-            final String fKey = entry.getKey();
-            final String fLabel = entry.getValue();
-            Button b = btn(fLabel);
-            b.setLayoutParams(mlp());
-            b.setOnClickListener(v -> {
-                if (followDialog != null) { try { followDialog.dismiss(); } catch (Throwable ignored) { } followDialog = null; }
-                List<PriceItem> filtered = new ArrayList<>();
-                for (PriceItem it : allItems) {
-                    if (PriceLogic.formMatches(it, fKey)) filtered.add(it);
-                }
-                showPriceResultsDialog(term + " (" + fLabel + ")", filtered.isEmpty() ? allItems : filtered);
-            });
-            box.addView(b);
-        }
-
-        Button allBtn = btn("All Forms (" + allItems.size() + " medicines)");
-        allBtn.setBackgroundColor(0xFF123A63);
-        allBtn.setLayoutParams(mlp());
-        allBtn.setOnClickListener(v -> {
-            if (followDialog != null) { try { followDialog.dismiss(); } catch (Throwable ignored) { } followDialog = null; }
-            showPriceResultsDialog(term, allItems);
-        });
-        box.addView(allBtn);
-
-        Button mic = btn("🎙 Say the form");
-        mic.setLayoutParams(mlp());
-        mic.setOnClickListener(v -> {
-            followConds = Collections.singletonList(term); followHint = 3; followVoice = true;
-            startVoiceInput("Say syrup, tablet or injection for " + term);
-        });
-        box.addView(mic);
-
-        ScrollView sv = new ScrollView(this);
-        sv.addView(box);
-
-        final AlertDialog dlg = new AlertDialog.Builder(this)
-                .setTitle("Select Form: " + term)
-                .setView(sv)
-                .setPositiveButton("Close", null)
-                .setOnDismissListener(d -> { askStopAudio(); if (followDialog == d) followDialog = null; })
-                .create();
-        followDialog = dlg;
-        dlg.show();
-        askSay("Which form would you like for " + term + "? Say tablet, syrup, or injection.");
-    }
-
-    void showPriceResultsDialog(final String query, final List<PriceItem> items) {
-        if (items == null || items.isEmpty()) {
-            String m = "No prices found for " + query + ".";
-            answerDialog("Indian Medicine Prices", m, m, null, 0);
-            return;
-        }
-
-        LinearLayout box = new LinearLayout(this);
-        box.setOrientation(LinearLayout.VERTICAL);
-        box.setPadding(dp(12), dp(8), dp(12), dp(12));
-
-        TextView header = tv("Found " + items.size() + " matches for \"" + query + "\". Showing 10 at a time (tablets and capsules first):", 14);
-        header.setTextColor(0xFF00796B);
-        header.setTypeface(null, 1);
-        box.addView(header);
-
-        List<java.util.function.Supplier<View>> rows = new ArrayList<>();
-        for (final PriceItem it : items) {
-            String sub = PriceLogic.listLine(it);
-            String extra = (it.maker.isEmpty() ? "" : "Manufacturer: " + it.maker)
-                    + (it.comp.isEmpty() ? "" : (!it.maker.isEmpty() ? " · " : "") + "Salt: " + it.comp);
-            rows.add(() -> compactRow(it.name, sub, extra, v -> priceCardAsync(it, false),
-                    miniAction("👁", "Details", v -> priceCardAsync(it, false)),
-                    miniAction("💸", "Cheaper", v -> priceCheaperAsync(it))));
-        }
-
-        addRowsPaged(box, rows);
-
-        ScrollView sv = new ScrollView(this);
-        sv.addView(box);
-
-        StringBuilder sp = new StringBuilder("Here are prices for " + MedSpeech.speakable(query) + ": ");
-        int spokenCount = Math.min(items.size(), 4);
-        for (int i = 0; i < spokenCount; i++) {
-            PriceItem it = items.get(i);
-            sp.append(MedSpeech.speakable(it.name)).append(" is ").append(PriceLogic.speakRupees(it.mrp));
-            if (!it.pack.isEmpty()) sp.append(" for ").append(MedSpeech.speakable(it.pack));
-            if (i < spokenCount - 1) sp.append(", ");
-            else sp.append(". ");
-        }
-        if (items.size() > spokenCount) sp.append("There are ").append(items.size()).append(" total medicines on screen. Tap Show More to view more.");
-
-        final String speechText = sp.toString();
-        final AlertDialog dlg = new AlertDialog.Builder(this)
-                .setTitle("Prices: " + query)
-                .setView(sv)
-                .setPositiveButton("Close", null)
-                .setNeutralButton("Speak again", null)
-                .setOnDismissListener(d -> { askStopAudio(); if (followDialog == d) followDialog = null; })
-                .create();
-        followDialog = dlg;
-        dlg.show();
-        dlg.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v -> askSay(speechText));
-        askSay(speechText);
+        // Same flow as the Indian Medical Database: one match opens its card, several give a list to choose from.
+        List<Hit> hits = new ArrayList<>();
+        for (PriceItem it : res) hits.add(new Hit(null, it));
+        showHits(q.term, hits, null);
     }
 
     static String nz(String s) { return s == null ? "" : s.trim(); }
