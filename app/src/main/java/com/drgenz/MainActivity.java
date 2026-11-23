@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
@@ -13,6 +14,7 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.WindowInsets;
 import android.widget.*;
+import java.text.SimpleDateFormat;
 import java.util.*;
 
 /**
@@ -38,7 +40,36 @@ public class MainActivity extends Activity {
         super.onCreate(b);
         teal = getColor(R.color.teal); navy = getColor(R.color.navy);
         askWarmTts();
-        showHome();
+        handleTesterTrial();
+    }
+
+    /** For closed testing: 180-day countdown from first install date. */
+    void handleTesterTrial() {
+        if (!BuildConfig.TESTER_TRIAL_ENABLED) { showHome(); return; }
+        final long now = System.currentTimeMillis();
+        final long installTime;
+        try {
+            installTime = getPackageManager().getPackageInfo(getPackageName(), 0).firstInstallTime;
+        } catch (PackageManager.NameNotFoundException ex) {
+            new AlertDialog.Builder(this).setTitle("Trial status unavailable")
+                    .setMessage("Could not read installation date. Please contact the developer.")
+                    .setPositiveButton("Close", (d, w) -> finish()).setCancelable(false).show();
+            return;
+        }
+        final long expires = installTime + 180L * 24L * 60L * 60L * 1000L;
+        if (installTime <= 0L || now < installTime || now >= expires) {
+            new AlertDialog.Builder(this).setTitle("Tester trial ended")
+                    .setMessage("The 180-day tester access period has ended. Thank you for testing. Please contact the developer for the production version.")
+                    .setPositiveButton("Close", (d, w) -> finish()).setCancelable(false).show();
+            return;
+        }
+        long daysLeft = (expires - now + 86400000L - 1L) / 86400000L;
+        new AlertDialog.Builder(this).setTitle("180-day tester access")
+                .setMessage("Your trial started on the installation date. Approximately "
+                        + daysLeft + " day(s) remain. Access expires on "
+                        + new SimpleDateFormat("dd MMM yyyy, HH:mm", Locale.getDefault())
+                                .format(new Date(expires)) + ".")
+                .setPositiveButton("Continue", (d, w) -> showHome()).setCancelable(false).show();
     }
 
     // ---------------- Main Screen ----------------

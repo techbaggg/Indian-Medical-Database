@@ -18,6 +18,8 @@ if (!haveReleaseKey && gradle.startParameter.taskNames.any { it.toLowerCase().co
     logger.warn('No release keystore configured.')
 }
 
+def testerTrial = providers.gradleProperty('testerTrial').map { it.toBoolean() }.getOrElse(false)
+
 android {
     namespace = 'com.drgenz'
     compileSdk = 36
@@ -48,9 +50,11 @@ android {
     buildTypes {
         debug {
             buildConfigField 'boolean', 'LICENSE_ENFORCED', 'false'
+            buildConfigField 'boolean', 'TESTER_TRIAL_ENABLED', testerTrial.toString()
         }
         release {
             buildConfigField 'boolean', 'LICENSE_ENFORCED', 'false'
+            buildConfigField 'boolean', 'TESTER_TRIAL_ENABLED', testerTrial.toString()
             signingConfig = haveReleaseKey ? signingConfigs.release : signingConfigs.debug
             minifyEnabled = true
             shrinkResources = true
@@ -65,7 +69,8 @@ android {
 
     applicationVariants.all { variant ->
         variant.outputs.all { output ->
-            output.outputFileName = (variant.buildType.name == 'debug') ? "IndianMedicalDatabase-v${variant.versionName}-debug.apk" : "IndianMedicalDatabase-v${variant.versionName}.apk"
+            def testerSuffix = testerTrial ? '-tester-180day' : ''
+            output.outputFileName = (variant.buildType.name == 'debug') ? "IndianMedicalDatabase-v${variant.versionName}${testerSuffix}-debug.apk" : "IndianMedicalDatabase-v${variant.versionName}${testerSuffix}.apk"
         }
     }
 }
