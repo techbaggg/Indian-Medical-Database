@@ -39,6 +39,7 @@ public class MainActivity extends Activity {
     @Override public void onCreate(Bundle b) {
         super.onCreate(b);
         try {
+            activeVoiceBcp47Tag = MultilingualVoiceHelper.getActiveLanguageTag(this);
             teal = getColor(R.color.teal); navy = getColor(R.color.navy);
             askWarmTts();
             handleTesterTrial();
@@ -209,9 +210,7 @@ public class MainActivity extends Activity {
         body.addView(q);
         body.addView(typeAndAskButton(0, q));
 
-        Button mic = btn("🎙 Voice Assistant: ask about a medicine");
-        body.addView(mic);
-        mic.setOnClickListener(v -> medicineVoiceStart(0));
+        body.addView(voiceControlRow(0, "🎙 Speak Medicine"));
 
         final LinearLayout list = new LinearLayout(this);
         list.setOrientation(LinearLayout.VERTICAL);
@@ -472,6 +471,7 @@ public class MainActivity extends Activity {
 
     // ---------------- Voice Output (TTS) ----------------
     android.speech.tts.TextToSpeech askTts; boolean askTtsReady = false, askTtsFailed = false; String askPendingSpeech = null;
+    String activeVoiceBcp47Tag = MultilingualVoiceHelper.DEFAULT_TAG;
 
     void askWarmTts() {
         try {
@@ -481,10 +481,8 @@ public class MainActivity extends Activity {
                 if (engine == null) { askTtsReady = false; return; }
                 askTtsReady = (status == android.speech.tts.TextToSpeech.SUCCESS);
                 if (askTtsReady) {
-                    int r = engine.setLanguage(Locale.UK);
-                    if (r == android.speech.tts.TextToSpeech.LANG_MISSING_DATA || r == android.speech.tts.TextToSpeech.LANG_NOT_SUPPORTED)
-                        engine.setLanguage(Locale.US);
-                    engine.setSpeechRate(1.05f); engine.setPitch(1.0f);
+                    MultilingualVoiceHelper.applySpeechOutputLocale(engine, activeVoiceBcp47Tag);
+                    engine.setPitch(1.0f);
                     if (askPendingSpeech != null) { String t = askPendingSpeech; askPendingSpeech = null; askSpeakNow(t); }
                 } else { askTtsFailed = true; askPendingSpeech = null; }
             });
@@ -493,6 +491,7 @@ public class MainActivity extends Activity {
 
     void askSay(String text) {
         if (text == null || text.trim().isEmpty() || askTtsFailed) return;
+        text = MultilingualVoiceHelper.formatCardTextForEnglishSpeech(text);
         try {
             if (askTts == null) { askPendingSpeech = text; askWarmTts(); return; }
             if (!askTtsReady) { askPendingSpeech = text; return; }
@@ -581,7 +580,13 @@ public class MainActivity extends Activity {
         if (r != REQ_GOOGLE_SPEECH) return;
         if (code == RESULT_OK && data != null) {
             ArrayList<String> values = data.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS);
-            if (values != null && !values.isEmpty()) { handleRecognizedVoice(values.get(0)); return; }
+            if (values != null && !values.isEmpty()) {
+                String normalized = MultilingualVoiceHelper.normalizeSpokenQueryForDb(values);
+                if (normalized != null && !normalized.isEmpty()) {
+                    handleRecognizedVoice(normalized);
+                    return;
+                }
+            }
         }
         followVoice = false;   // cancelled or nothing heard: the next question must not be taken as the answer to "which form?"
     }
@@ -883,6 +888,57 @@ public class MainActivity extends Activity {
         askQuestion(db, t);
     }
 
+    View voiceControlRow(final int db, final String btnLabel) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setLayoutParams(mlp());
+
+        final Spinner sp = new Spinner(this);
+        ArrayAdapter<MultilingualVoiceHelper.LanguageOption> adapter = new ArrayAdapter<>(
+                this,
+                android.R.layout.simple_spinner_item,
+                MultilingualVoiceHelper.SUPPORTED_LANGUAGES
+        );
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        sp.setAdapter(adapter);
+        sp.setBackground(getDrawable(R.drawable.bg_med_card));
+        sp.setPadding(dp(8), dp(4), dp(8), dp(4));
+
+        int savedIdx = MultilingualVoiceHelper.getSavedLanguageIndex(this);
+        sp.setSelection(savedIdx);
+
+        sp.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                if (position >= 0 && position < MultilingualVoiceHelper.SUPPORTED_LANGUAGES.length) {
+                    activeVoiceBcp47Tag = MultilingualVoiceHelper.SUPPORTED_LANGUAGES[position].bcp47Tag;
+                    MultilingualVoiceHelper.saveLanguageIndex(MainActivity.this, position);
+                    if (askTts != null && askTtsReady) {
+                        MultilingualVoiceHelper.applySpeechOutputLocale(askTts, activeVoiceBcp47Tag);
+                    }
+                }
+            }
+            @Override public void onNothingSelected(AdapterView<?> parent) {}
+        });
+
+        LinearLayout.LayoutParams spLp = new LinearLayout.LayoutParams(0, dp(44), 0.46f);
+        row.addView(sp, spLp);
+
+        Button mic = new Button(this);
+        mic.setText(btnLabel);
+        mic.setTextColor(Color.WHITE);
+        mic.setTypeface(null, 1);
+        mic.setTextSize(13);
+        mic.setBackgroundTintList(android.content.res.ColorStateList.valueOf(navy));
+        mic.setOnClickListener(v -> medicineVoiceStart(db));
+
+        LinearLayout.LayoutParams btnLp = new LinearLayout.LayoutParams(0, dp(44), 0.54f);
+        btnLp.setMarginStart(dp(8));
+        row.addView(mic, btnLp);
+
+        return row;
+    }
+
     // ---------------- Voice Assistant ----------------
     static final String MED_DISCLAIMER = "The Medical Database is provided for reference only and is not actual medical advice. " + MedCondition.ADVICE;
     int medVoiceDb = 0; EditText medVoiceBox; Runnable medVoiceRun;
@@ -896,12 +952,15 @@ public class MainActivity extends Activity {
 
     void startVoiceInput(String prompt) {
         askStopAudio();   // never let the microphone listen to our own voice
+        if (!MultilingualVoiceHelper.isVoiceRecognitionAvailable(this)) {
+            toast("Google Voice Services not available on this device.");
+            return;
+        }
         try {
-            Intent intent = new Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
-            intent.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
-            intent.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, Locale.getDefault());
-            intent.putExtra(android.speech.RecognizerIntent.EXTRA_PROMPT, prompt == null ? "Ask about a medicine" : prompt);
-            intent.putExtra(android.speech.RecognizerIntent.EXTRA_MAX_RESULTS, 1);
+            Intent intent = MultilingualVoiceHelper.buildVoiceSearchIntent(this, activeVoiceBcp47Tag);
+            if (prompt != null) {
+                intent.putExtra(android.speech.RecognizerIntent.EXTRA_PROMPT, prompt + " (" + activeVoiceBcp47Tag + ")");
+            }
             startActivityForResult(intent, REQ_GOOGLE_SPEECH);
         } catch (ActivityNotFoundException ex) { toast("Voice recognition is not available on this device."); }
     }
@@ -1099,7 +1158,7 @@ public class MainActivity extends Activity {
                 new String[]{"Best match", "Price: low to high", "Price: high to low", "Name A to Z"})); body.addView(sort);
         final EditText max = input("Maximum price in ₹ (optional)");
         max.setInputType(android.text.InputType.TYPE_CLASS_NUMBER | android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL); body.addView(max);
-        Button mic = btn("🎙 Voice Assistant: ask about a price"); body.addView(mic); mic.setOnClickListener(v -> medicineVoiceStart(3));
+        body.addView(voiceControlRow(3, "🎙 Speak Price"));
         final LinearLayout list = new LinearLayout(this); list.setOrientation(LinearLayout.VERTICAL); body.addView(list);
 
         final java.util.concurrent.atomic.AtomicBoolean[] current = {new java.util.concurrent.atomic.AtomicBoolean(true)};
