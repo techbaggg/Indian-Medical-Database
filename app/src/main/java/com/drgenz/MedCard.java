@@ -169,6 +169,7 @@ public final class MedCard {
             else if (habit.equalsIgnoreCase("no")) { scr.append("\nHabit forming: No"); say.append("This medicine is not habit forming. "); }
             List<String> subs = gather(rec, "substitute", 5);
             if (!subs.isEmpty()) {
+                subs.sort((s1, s2) -> Integer.compare(BrandTierRanker.getBrandTier(s1), BrandTierRanker.getBrandTier(s2)));
                 scr.append("\nSubstitutes: ").append(join(subs));
                 say.append(sentence("Listed substitutes are " + MedSpeech.list(speakAll(subs, false))));
             }

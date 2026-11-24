@@ -10,5 +10,6 @@
 -keep class com.drgenz.MedCard { *; }
 -keep class com.drgenz.MedCard$Card { *; }
 -keep class com.drgenz.MedForms { *; }
+-keep class com.drgenz.BrandTierRanker { *; }
 -keep class com.drgenz.MainActivity { *; }
 -keep class com.drgenz.BackCompat { *; }

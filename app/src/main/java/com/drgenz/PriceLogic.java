@@ -122,21 +122,11 @@ public final class PriceLogic {
             if (matches(it, toks, alsoComp)) found.add(it);
         }
         public boolean full() { return found.size() >= cap; }
-        /** Tablets and capsules first; then best match (name starts with the query, then shorter names, then cheaper). */
+        /** Tablets and capsules first; then best match with BrandTierRanker (top selling brands & companies first). */
         public List<PriceItem> results() {
             final String q = qn;
             List<PriceItem> r = new ArrayList<>(found);
-            Collections.sort(r, new Comparator<PriceItem>() {
-                @Override public int compare(PriceItem a, PriceItem b) {
-                    int fa = MedOrder.formRank(a.name + " " + a.pack), fb = MedOrder.formRank(b.name + " " + b.pack);
-                    if (fa != fb) return fa < fb ? -1 : 1;
-                    int ra = rank(a, q), rb = rank(b, q);
-                    if (ra != rb) return ra < rb ? -1 : 1;
-                    if (a.key.length() != b.key.length()) return a.key.length() < b.key.length() ? -1 : 1;
-                    int c = Double.compare(a.mrp, b.mrp);
-                    return c != 0 ? c : a.key.compareTo(b.key);
-                }
-            });
+            BrandTierRanker.sort(r, q);
             return r;
         }
     }

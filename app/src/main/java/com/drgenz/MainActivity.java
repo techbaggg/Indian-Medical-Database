@@ -698,8 +698,17 @@ public class MainActivity extends Activity {
             if (all.size() >= 200) break;
         }
         if (all.isEmpty()) { list.addView(tv("No catalogue matches found for \"" + query + "\".", 15)); return; }
-        all = MedOrder.tabletsFirst(all, r -> r.text);
-        list.addView(tv("Found " + all.size() + " catalogue matches. Showing 10 at a time; tap Show More for additional medicines. Tablet and capsule matches appear first.", 13));
+        final String q = query == null ? "" : query.toLowerCase(Locale.ROOT).trim();
+        all.sort((r1, r2) -> {
+            int f1 = MedOrder.formRank(r1.text), f2 = MedOrder.formRank(r2.text);
+            if (f1 != f2) return Integer.compare(f1, f2);
+            String k1 = PriceLogic.norm(r1.text), k2 = PriceLogic.norm(r2.text);
+            int s1 = BrandTierRanker.computeRankScore(k1, "", q, k1.contains(q));
+            int s2 = BrandTierRanker.computeRankScore(k2, "", q, k2.contains(q));
+            if (s1 != s2) return Integer.compare(s1, s2);
+            return k1.compareTo(k2);
+        });
+        list.addView(tv("Found " + all.size() + " matches. Top blockbuster brands shown first (10 at a time). Tap Show More for next brands.", 13));
         List<java.util.function.Supplier<View>> rows = new ArrayList<>();
         for (ListRow r : all) rows.add(r.view);
         addRowsPaged(list, rows);
@@ -865,12 +874,31 @@ public class MainActivity extends Activity {
         if (res != null) for (Map<String, String> r : res) { found.add(new Hit(r, null)); have.add(PriceLogic.norm(nz(r.get("name")))); }
         if (extra != null) for (PriceItem it : extra) { if (have.add(it.key)) found.add(new Hit(null, it)); }
         final Map<String, List<PriceItem>> prices = pm;
-        final List<Hit> hits = MedOrder.tabletsFirst(found, h -> {
-            if (h.p != null) return h.p.name + " " + h.p.pack;
-            String nm = nz(h.m.get("name")); PriceItem pi = prices == null ? null : MedList.pick(prices.get(PriceLogic.norm(nm)));
-            return nm + (pi == null ? "" : " " + pi.pack);
+        final String q = term == null ? "" : term.toLowerCase(Locale.ROOT).trim();
+        found.sort((h1, h2) -> {
+            String name1 = h1.p != null ? h1.p.name : nz(h1.m.get("name"));
+            String pack1 = h1.p != null ? h1.p.pack : "";
+            String maker1 = h1.p != null ? h1.p.maker : "";
+            String name2 = h2.p != null ? h2.p.name : nz(h2.m.get("name"));
+            String pack2 = h2.p != null ? h2.p.pack : "";
+            String maker2 = h2.p != null ? h2.p.maker : "";
+            if (maker1.isEmpty() && prices != null) {
+                PriceItem pi1 = MedList.pick(prices.get(PriceLogic.norm(name1)));
+                if (pi1 != null) { maker1 = pi1.maker; if (pack1.isEmpty()) pack1 = pi1.pack; }
+            }
+            if (maker2.isEmpty() && prices != null) {
+                PriceItem pi2 = MedList.pick(prices.get(PriceLogic.norm(name2)));
+                if (pi2 != null) { maker2 = pi2.maker; if (pack2.isEmpty()) pack2 = pi2.pack; }
+            }
+            int f1 = MedOrder.formRank(name1 + " " + pack1), f2 = MedOrder.formRank(name2 + " " + pack2);
+            if (f1 != f2) return Integer.compare(f1, f2);
+            String k1 = PriceLogic.norm(name1), k2 = PriceLogic.norm(name2);
+            int s1 = BrandTierRanker.computeRankScore(k1, maker1, q, k1.contains(q));
+            int s2 = BrandTierRanker.computeRankScore(k2, maker2, q, k2.contains(q));
+            if (s1 != s2) return Integer.compare(s1, s2);
+            return k1.compareTo(k2);
         });
-        showHits(term, hits, pm, !MedCondition.parseForm(term.toLowerCase(Locale.ROOT)).isEmpty());
+        showHits(term, found, pm, !MedCondition.parseForm(q).isEmpty());
     }
 
     void openHit(Hit h) {
@@ -1040,7 +1068,7 @@ public class MainActivity extends Activity {
     void showPriceResults(LinearLayout list, List<PriceItem> res, String query) {
         list.removeAllViews();
         if (res.isEmpty()) { list.addView(tv("No prices found for \"" + query + "\".", 15)); return; }
-        list.addView(tv("Showing " + res.size() + (res.size() >= 3000 ? "+" : "") + " matches.", 13));
+        list.addView(tv("Showing " + res.size() + (res.size() >= 3000 ? "+" : "") + " matches. Top blockbuster brands shown first (10 at a time).", 13));
         List<java.util.function.Supplier<View>> rows = new ArrayList<>();
         for (final PriceItem it : res) {
             rows.add(() -> compactRow(it.name, PriceLogic.listLine(it), it.maker.isEmpty() ? "" : "Manufacturer: " + it.maker, v -> priceCardAsync(it, false),
