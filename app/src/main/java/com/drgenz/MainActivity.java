@@ -318,15 +318,11 @@ public class MainActivity extends Activity {
                     medicineList(conds, "");
                     return;
                 }
-                Set<String> forms = new HashSet<>();
-                for (String[] c : fcands) {
-                    String row = (c[0] + " " + c[1] + " " + c[2]).toLowerCase(Locale.ROOT);
-                    if (row.contains("tablet") || row.contains("capsule")) forms.add("tabcap");
-                    if (row.contains("syrup") || row.contains("suspension")) forms.add("syrup");
-                    if (row.contains("injection") || row.contains("infusion")) forms.add("injection");
-                    if (row.contains("drop")) forms.add("drops");
-                    if (row.contains("cream") || row.contains("ointment") || row.contains("gel")) forms.add("cream");
-                }
+                // NOTE: a candidate is {name, group label}: only two elements. (Reading a third one used to throw
+                // ArrayIndexOutOfBoundsException here and closed the app on every illness question.)
+                List<String> names = new ArrayList<>();
+                for (String[] c : fcands) names.add(c[0]);
+                Set<String> forms = MedForms.found(names).keySet();
                 if (forms.size() <= 1) {
                     medicineList(conds, forms.isEmpty() ? "" : forms.iterator().next());
                 } else {
@@ -647,11 +643,26 @@ public class MainActivity extends Activity {
     }
 
     // ---------------- Background Search Execution ----------------
-    final java.util.concurrent.ExecutorService catalogExec = java.util.concurrent.Executors.newSingleThreadExecutor();
-    final java.util.concurrent.ExecutorService priceExec = java.util.concurrent.Executors.newSingleThreadExecutor();
+    /** One background thread; an error inside a task is logged instead of taking the whole app down. */
+    static final class SafeExec extends java.util.concurrent.ThreadPoolExecutor {
+        SafeExec() { super(1, 1, 0L, java.util.concurrent.TimeUnit.MILLISECONDS, new java.util.concurrent.LinkedBlockingQueue<Runnable>()); }
+        @Override public void execute(final Runnable r) {
+            super.execute(() -> {
+                try { r.run(); } catch (Throwable t) { android.util.Log.e("DrGenZ", "Background task failed", t); }
+            });
+        }
+    }
+    final java.util.concurrent.ExecutorService catalogExec = new SafeExec();
+    final java.util.concurrent.ExecutorService priceExec = new SafeExec();
 
-    void postUi(Runnable action) {
-        runOnUiThread(action);
+    void postUi(final Runnable action) {
+        runOnUiThread(() -> {
+            try { action.run(); }
+            catch (Throwable t) {
+                android.util.Log.e("DrGenZ", "UI update failed", t);
+                try { toast("Something went wrong. Please try again."); } catch (Throwable ignored) { }
+            }
+        });
     }
 
     void addRowsPaged(final LinearLayout list, final List<java.util.function.Supplier<View>> rows) {
@@ -803,6 +814,12 @@ public class MainActivity extends Activity {
             followVoice = false;
             String said = nz(spoken).toLowerCase(Locale.ROOT);
             String f = MedCondition.parseForm(said);
+            if (followHint == 3) {
+                if (!f.isEmpty()) pickForm(f, MedForms.LABELS.containsKey(f) ? MedForms.LABELS.get(f) : f);
+                else if (said.matches(".*\\b(all|any|every|both|either|whatever|no preference|doesn't matter|does not matter)\\b.*")) pickForm("", "");
+                else { followVoice = false; toast("Heard: \"" + said + "\". Please choose a form."); askSay("Please choose a medicine form."); }
+                return;
+            }
             if (!f.isEmpty()) chooseForm(followConds, followHint, f);
             else if (said.matches(".*\\b(all|any|every|both|either|whatever|no preference|doesn't matter|does not matter)\\b.*")) chooseForm(followConds, followHint, "");
             else { toast("Heard: \"" + said + "\". Please choose a form."); askSay("Please choose a medicine form."); }
@@ -853,7 +870,7 @@ public class MainActivity extends Activity {
             String nm = nz(h.m.get("name")); PriceItem pi = prices == null ? null : MedList.pick(prices.get(PriceLogic.norm(nm)));
             return nm + (pi == null ? "" : " " + pi.pack);
         });
-        showHits(term, hits, pm);
+        showHits(term, hits, pm, !MedCondition.parseForm(term.toLowerCase(Locale.ROOT)).isEmpty());
     }
 
     void openHit(Hit h) {
@@ -865,7 +882,54 @@ public class MainActivity extends Activity {
      * The ONE answer flow for a medicine name, spoken or typed, on both screens: nothing found -> say so; exactly one match ->
      * its card straight away; several -> a list to choose from (tablets and capsules first), and the chosen one opens its card.
      */
-    void showHits(final String term, final List<Hit> hits, final Map<String, List<PriceItem>> pm) {
+    void showHits(final String term, final List<Hit> hits, final Map<String, List<PriceItem>> pm, boolean formGiven) {
+        if (!formGiven && hits.size() > 1) {
+            List<String> names = new ArrayList<>();
+            for (Hit h : hits) names.add(h.p != null ? h.p.name : nz(h.m.get("name")));
+            Map<String, String> forms = MedForms.found(names);
+            if (forms.size() > 1) { promptForm(term, hits, pm, forms); return; }   // "Which form: tablet, syrup ...?"
+        }
+        showHitList(term, hits, pm);
+    }
+
+    // The question "Which form would you like?" for a medicine name: same on the Medical Database and Prices screens.
+    List<Hit> pendingHits; Map<String, List<PriceItem>> pendingPm; String pendingTerm = "";
+
+    void promptForm(final String term, final List<Hit> hits, final Map<String, List<PriceItem>> pm, Map<String, String> forms) {
+        askWarmTts();
+        pendingHits = hits; pendingPm = pm; pendingTerm = term;
+        LinearLayout box = new LinearLayout(this); box.setOrientation(LinearLayout.VERTICAL); box.setPadding(dp(16), dp(10), dp(16), dp(10));
+        TextView head = tv("Which form would you like for " + term + "?", 16); head.setTypeface(null, 1); box.addView(head);
+        for (Map.Entry<String, String> e : forms.entrySet()) {
+            final String key = e.getKey(), label = e.getValue();
+            Button b = btn(label); b.setLayoutParams(mlp());
+            b.setOnClickListener(v -> pickForm(key, label));
+            box.addView(b);
+        }
+        Button all = btn("All forms (" + hits.size() + " medicines)"); all.setLayoutParams(mlp());
+        all.setOnClickListener(v -> pickForm("", ""));
+        box.addView(all);
+        Button mic = btn("🎙 Say the form"); mic.setLayoutParams(mlp());
+        mic.setOnClickListener(v -> { followHint = 3; followVoice = true; startVoiceInput("Say syrup, tablet or injection for " + term); });
+        box.addView(mic);
+        ScrollView sv = new ScrollView(this); sv.addView(box);
+        showDlg(new AlertDialog.Builder(this).setTitle("Select form: " + term).setView(sv).setPositiveButton("Close", null), true);
+        askSay("Which form would you like for " + term + "? Say tablet, syrup, or injection.");
+    }
+
+    /** The person chose a form ("" = all forms): show only those medicines. */
+    void pickForm(String key, String label) {
+        askStopAudio();
+        if (followDialog != null) { try { followDialog.dismiss(); } catch (Throwable ignored) { } followDialog = null; }
+        followVoice = false;
+        List<Hit> all = pendingHits; Map<String, List<PriceItem>> pm = pendingPm; String term = pendingTerm;
+        if (all == null) return;
+        List<Hit> use = new ArrayList<>();
+        for (Hit h : all) if (MedForms.matches(h.p != null ? h.p.name : nz(h.m.get("name")), key)) use.add(h);
+        showHitList(label.isEmpty() ? term : term + " (" + label + ")", use.isEmpty() ? all : use, pm);
+    }
+
+    void showHitList(final String term, final List<Hit> hits, final Map<String, List<PriceItem>> pm) {
         if (hits.isEmpty()) {
             String msg = "I could not find " + term + " in the Indian Medical Database. Please check the spelling or try the active ingredient.";
             showDlg(new AlertDialog.Builder(this).setTitle("Indian Medical Database").setMessage(msg + "  " + MED_DISCLAIMER).setPositiveButton("Close", null), false);
@@ -1090,7 +1154,7 @@ public class MainActivity extends Activity {
         // Same flow as the Indian Medical Database: one match opens its card, several give a list to choose from.
         List<Hit> hits = new ArrayList<>();
         for (PriceItem it : res) hits.add(new Hit(null, it));
-        showHits(q.term, hits, null);
+        showHits(q.term, hits, null, !q.form.isEmpty());
     }
 
     static String nz(String s) { return s == null ? "" : s.trim(); }
