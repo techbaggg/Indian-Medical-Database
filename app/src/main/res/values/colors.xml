@@ -6,4 +6,19 @@
     <color name="muted">#617387</color>
     <color name="border">#B9C7D4</color>
     <color name="ic_launcher_background">#F4F7FA</color>
+
+    <!-- Upgraded Clinical Navy + Teal & Badge Palette -->
+    <color name="brand_navy_primary">#0B2545</color>
+    <color name="brand_teal_accent">#007A78</color>
+    <color name="brand_teal_container">#E6F4F1</color>
+    <color name="price_emerald_bg">#ECFDF5</color>
+    <color name="price_emerald_border">#86EFAC</color>
+    <color name="price_emerald_text">#15803D</color>
+    <color name="bg_card">#FFFFFF</color>
+    <color name="border_card_subtle">#E2E8F0</color>
+    <color name="text_primary">#0F172A</color>
+    <color name="text_muted">#64748B</color>
+    <color name="rx_amber_bg">#FEF3C7</color>
+    <color name="rx_amber_text">#92400E</color>
+    <color name="bg_canvas">#F8FAFC</color>
 </resources>

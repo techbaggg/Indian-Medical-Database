@@ -556,7 +556,7 @@ public class MainActivity extends Activity {
         return e;
     }
 
-    LinearLayout.LayoutParams mlp() { LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2); lp.setMargins(dp(12), dp(4), dp(12), dp(4)); return lp; }
+    LinearLayout.LayoutParams mlp() { LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2); lp.setMargins(dp(12), dp(10), dp(12), 0); return lp; }
 
     void toast(String msg) { Toast.makeText(this, msg, Toast.LENGTH_SHORT).show(); }
 
@@ -611,19 +611,103 @@ public class MainActivity extends Activity {
     }
 
     TextView miniAction(String glyph, String label, View.OnClickListener click) {
-        TextView t = new TextView(this); t.setText(glyph + " " + label); t.setTextSize(10); t.setGravity(Gravity.CENTER); t.setTextColor(getColor(R.color.ink)); t.setPadding(dp(5), dp(2), dp(5), dp(2)); t.setFocusable(true); t.setMinHeight(dp(isTvDevice() ? 60 : 48)); t.setTextSize(isTvDevice() ? 16 : 10); t.setOnClickListener(click); return t;
+        TextView t = new TextView(this);
+        t.setText(glyph + " " + label);
+        t.setTextSize(isTvDevice() ? 14 : 11);
+        t.setTypeface(null, android.graphics.Typeface.BOLD);
+        t.setGravity(Gravity.CENTER);
+        t.setPadding(dp(10), dp(4), dp(10), dp(4));
+        t.setFocusable(true);
+        t.setClickable(true);
+        boolean isDetails = label.equalsIgnoreCase("Details");
+        if (isDetails) {
+            t.setBackgroundResource(R.drawable.bg_btn_outline_teal);
+            t.setTextColor(getColor(R.color.brand_teal_accent));
+        } else {
+            t.setBackgroundResource(R.drawable.bg_btn_tonal_action);
+            t.setTextColor(getColor(R.color.price_emerald_text));
+        }
+        t.setOnClickListener(click);
+        return t;
     }
 
     View compactRow(String titleText, String line1, String line2, View.OnClickListener open, View... actions) {
-        LinearLayout outer = new LinearLayout(this); outer.setOrientation(LinearLayout.VERTICAL); outer.setPadding(dp(4), dp(5), dp(4), dp(5));
-        GradientDrawable bg = new GradientDrawable(); bg.setColor(Color.WHITE); bg.setStroke(dp(1), getColor(R.color.border)); bg.setCornerRadius(dp(10)); outer.setBackground(bg);
-        LinearLayout row = new LinearLayout(this); row.setOrientation(LinearLayout.HORIZONTAL); row.setGravity(Gravity.CENTER_VERTICAL);
-        LinearLayout info = new LinearLayout(this); info.setOrientation(LinearLayout.VERTICAL); info.setPadding(dp(7), 0, dp(4), 0);
-        TextView a = tv(titleText, 17); a.setTypeface(null, 1); info.addView(a); info.addView(tv(line1, 13)); if (line2 != null && !line2.isEmpty()) info.addView(tv(line2, 12));
+        LinearLayout outer = new LinearLayout(this);
+        outer.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout.LayoutParams outerLp = new LinearLayout.LayoutParams(-1, -2);
+        outerLp.setMargins(dp(10), dp(5), dp(10), dp(5));
+        outer.setLayoutParams(outerLp);
+        outer.setPadding(dp(12), dp(10), dp(12), dp(10));
+        outer.setBackgroundResource(R.drawable.bg_med_card);
+
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+
+        LinearLayout info = new LinearLayout(this);
+        info.setOrientation(LinearLayout.VERTICAL);
+        info.setPadding(0, 0, dp(8), 0);
+
+        LinearLayout titleRow = new LinearLayout(this);
+        titleRow.setOrientation(LinearLayout.HORIZONTAL);
+        titleRow.setGravity(Gravity.CENTER_VERTICAL);
+
+        TextView a = tv(titleText, 15);
+        a.setTypeface(null, 1);
+        a.setTextColor(getColor(R.color.text_primary));
+        titleRow.addView(a);
+
+        int tier = BrandTierRanker.getBrandTier(titleText);
+        if (tier >= 1 && tier <= 3) {
+            TextView badge = new TextView(this);
+            badge.setText("TOP BRAND");
+            badge.setTextSize(9);
+            badge.setTypeface(null, android.graphics.Typeface.BOLD);
+            badge.setTextColor(getColor(R.color.brand_teal_accent));
+            GradientDrawable badgeBg = new GradientDrawable();
+            badgeBg.setColor(getColor(R.color.brand_teal_container));
+            badgeBg.setCornerRadius(dp(4));
+            badge.setBackground(badgeBg);
+            badge.setPadding(dp(5), dp(1), dp(5), dp(1));
+            LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(-2, -2);
+            blp.setMarginStart(dp(6));
+            badge.setLayoutParams(blp);
+            titleRow.addView(badge);
+        }
+        info.addView(titleRow);
+
+        if (line1 != null && !line1.isEmpty()) {
+            TextView l1 = tv(line1, 13);
+            l1.setTextColor(getColor(R.color.price_emerald_text));
+            l1.setTypeface(null, 1);
+            info.addView(l1);
+        }
+        if (line2 != null && !line2.isEmpty()) {
+            TextView l2 = tv(line2, 12);
+            l2.setTextColor(getColor(R.color.text_muted));
+            info.addView(l2);
+        }
         row.addView(info, new LinearLayout.LayoutParams(0, -2, 1));
-        LinearLayout acts = new LinearLayout(this); acts.setOrientation(LinearLayout.HORIZONTAL); acts.setGravity(Gravity.CENTER_VERTICAL);
-        for (View v : actions) acts.addView(v, new LinearLayout.LayoutParams(dp(isTvDevice() ? 72 : 46), dp(isTvDevice() ? 64 : 48)));
-        row.addView(acts); row.setFocusable(true); row.setOnClickListener(open); outer.addView(row); return outer;
+
+        LinearLayout acts = new LinearLayout(this);
+        acts.setOrientation(LinearLayout.HORIZONTAL);
+        acts.setGravity(Gravity.CENTER_VERTICAL);
+        for (int i = 0; i < actions.length; i++) {
+            View v = actions[i];
+            LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(
+                -2,
+                dp(isTvDevice() ? 44 : 36)
+            );
+            if (i > 0) {
+                alp.setMarginStart(dp(8)); // 8dp gap between Details and Speak / Cheaper pills!
+            }
+            acts.addView(v, alp);
+        }
+        row.addView(acts);
+        row.setFocusable(true);
+        row.setOnClickListener(open);
+        outer.addView(row);
+        return outer;
     }
 
     View menuTile(String icon, String label, int color, int textColor, View.OnClickListener l) {
@@ -667,13 +751,17 @@ public class MainActivity extends Activity {
 
     void addRowsPaged(final LinearLayout list, final List<java.util.function.Supplier<View>> rows) {
         final int[] shown = {0};
-        final Button more = btn("Show More");
+        final Button more = btn("Show Next 10 Brands →");
+        more.setLayoutParams(mlp());
         final Runnable add = () -> {
             list.removeView(more);
             int to = Math.min(rows.size(), shown[0] + 10);
             for (int i = shown[0]; i < to; i++) list.addView(rows.get(i).get());
             shown[0] = to;
-            if (shown[0] < rows.size()) list.addView(more);
+            if (shown[0] < rows.size()) {
+                more.setText("Show Next 10 Brands (" + (shown[0] + 1) + "–" + Math.min(rows.size(), shown[0] + 10) + ") →");
+                list.addView(more);
+            }
         };
         more.setOnClickListener(v -> add.run());
         add.run();
