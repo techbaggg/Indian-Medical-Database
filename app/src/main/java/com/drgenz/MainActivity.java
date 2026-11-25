@@ -42,10 +42,16 @@ public class MainActivity extends Activity {
             teal = getColor(R.color.teal); navy = getColor(R.color.navy);
             askWarmTts();
             handleTesterTrial();
+            AppUpdateHelper.checkForAppUpdate(this, null);
         } catch (Throwable t) {
             android.util.Log.e("DrGenZ", "Error in onCreate", t);
             showHome();
         }
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        AppUpdateHelper.onResume(this);
     }
 
     /** For closed testing: 180-day countdown from install or last update date. */
@@ -577,6 +583,12 @@ public class MainActivity extends Activity {
 
     @Override protected void onActivityResult(int r, int code, Intent data) {
         super.onActivityResult(r, code, data);
+        if (r == AppUpdateHelper.REQ_CODE_APP_UPDATE) {
+            if (code != RESULT_OK) {
+                android.util.Log.d("DrGenZ", "In-app update result: " + code);
+            }
+            return;
+        }
         if (r != REQ_GOOGLE_SPEECH) return;
         if (code == RESULT_OK && data != null) {
             ArrayList<String> values = data.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS);
