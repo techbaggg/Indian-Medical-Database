@@ -41,8 +41,6 @@ or export the same variables in the environment, then run:
 ./gradlew bundleRelease
 ```
 
-An optional 180-day tester build is available with `-PtesterTrial=true`.
-
 ## Project Layout
 
 ```

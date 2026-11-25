@@ -41,7 +41,7 @@ public class MainActivity extends Activity {
         try {
             teal = getColor(R.color.teal); navy = getColor(R.color.navy);
             askWarmTts();
-            handleTesterTrial();
+            showHome();
             AppUpdateHelper.checkForAppUpdate(this, null);
         } catch (Throwable t) {
             android.util.Log.e("DrGenZ", "Error in onCreate", t);
@@ -52,34 +52,6 @@ public class MainActivity extends Activity {
     @Override protected void onResume() {
         super.onResume();
         AppUpdateHelper.onResume(this);
-    }
-
-    /** For closed testing: 180-day countdown from install or last update date. */
-    void handleTesterTrial() {
-        if (!BuildConfig.TESTER_TRIAL_ENABLED) { showHome(); return; }
-        final long now = System.currentTimeMillis();
-        long installTime = 0L;
-        try {
-            android.content.pm.PackageInfo pi = getPackageManager().getPackageInfo(getPackageName(), 0);
-            installTime = Math.max(pi.firstInstallTime, pi.lastUpdateTime);
-        } catch (Exception ignored) { }
-        if (installTime <= 0L || installTime > now) {
-            installTime = now;
-        }
-        final long expires = installTime + 180L * 24L * 60L * 60L * 1000L;
-        if (now >= expires) {
-            new AlertDialog.Builder(this).setTitle("Tester trial ended")
-                    .setMessage("The 180-day tester access period has ended. Thank you for testing. Please contact the developer for the production version.")
-                    .setPositiveButton("Close", (d, w) -> finish()).setCancelable(false).show();
-            return;
-        }
-        long daysLeft = Math.max(1L, (expires - now + 86400000L - 1L) / 86400000L);
-        new AlertDialog.Builder(this).setTitle("180-day tester access")
-                .setMessage("Your trial started on the installation date. Approximately "
-                        + daysLeft + " day(s) remain. Access expires on "
-                        + new SimpleDateFormat("dd MMM yyyy, HH:mm", Locale.getDefault())
-                                .format(new Date(expires)) + ".")
-                .setPositiveButton("Continue", (d, w) -> showHome()).setCancelable(false).show();
     }
 
     // ---------------- Main Screen ----------------
