@@ -1,8 +1,8 @@
 {
-  "latestVersionCode": 50,
+  "latestVersionCode": 51,
   "minRequiredVersionCode": 40,
-  "versionName": "1.8.29",
-  "updateMessage": "A new version of Indian Medical Database is available with full version release, performance enhancements, and updated medicine catalog.",
+  "versionName": "1.8.30",
+  "updateMessage": "A new version of Indian Medical Database is available with main screen version display, performance enhancements, and updated medicine catalog.",
   "playStoreUrl": "https://play.google.com/store/apps/details?id=com.drgenz.meddb",
   "websiteUrl": "https://drgenz.info"
 }

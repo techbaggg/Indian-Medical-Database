@@ -83,6 +83,13 @@ public class MainActivity extends Activity {
         subTitle.setTextColor(getColor(R.color.muted));
         brandBox.addView(subTitle);
 
+        TextView verBadge = tv("Version " + BuildConfig.VERSION_NAME + " (Build " + BuildConfig.VERSION_CODE + ")", 12);
+        verBadge.setTypeface(null, 1);
+        verBadge.setGravity(Gravity.CENTER);
+        verBadge.setTextColor(navy);
+        verBadge.setPadding(0, dp(2), 0, dp(4));
+        brandBox.addView(verBadge);
+
         body.addView(brandBox);
 
         // Two Primary Navigation Tiles: Indian Medical Database & Indian Medicine Prices
@@ -134,6 +141,12 @@ public class MainActivity extends Activity {
         c.addView(linkLine("Website: DrGenz.info", new Intent(Intent.ACTION_VIEW, Uri.parse(CONTACT_WEBSITE_INFO))));
         c.addView(linkLine("Author: " + CONTACT_WEBSITE, new Intent(Intent.ACTION_VIEW, Uri.parse(CONTACT_WEBSITE))));
 
+        TextView ver = tv("Version " + BuildConfig.VERSION_NAME + " (Build " + BuildConfig.VERSION_CODE + ")", 12);
+        ver.setGravity(Gravity.CENTER);
+        ver.setTextColor(getColor(R.color.muted));
+        ver.setPadding(0, 0, 0, dp(4));
+        c.addView(ver);
+
         TextView copy = tv("© 2026 " + CONTACT_NAME + ". All rights reserved.", 13);
         copy.setGravity(Gravity.CENTER);
         copy.setPadding(0, dp(4), 0, dp(2));
@@ -154,6 +167,7 @@ public class MainActivity extends Activity {
     void helpAndAboutScreen() {
         shell("Help & About");
         body.addView(section("About Indian Medical Database"));
+        body.addView(tv("Version " + BuildConfig.VERSION_NAME + " (Build " + BuildConfig.VERSION_CODE + ")", 13));
         body.addView(tv("Indian Medical Database is an offline medical reference and educational tool providing comprehensive details on Indian medicines, chemical compositions, therapeutic classes, therapeutic indications, side-effects, and retail prices in Indian Rupees (₹).", 14));
 
         body.addView(section("How to Search"));
