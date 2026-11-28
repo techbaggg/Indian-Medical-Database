@@ -31,6 +31,17 @@ public final class IllnessSynonyms {
             this.searchGeneric = searchGeneric;
             this.displayCategory = displayCategory;
         }
+
+        public String[] generics() {
+            if (searchGeneric == null || searchGeneric.trim().isEmpty()) return new String[0];
+            String[] raw = searchGeneric.split(",");
+            java.util.List<String> out = new java.util.ArrayList<>(raw.length);
+            for (String s : raw) {
+                String t = s.trim();
+                if (!t.isEmpty()) out.add(t);
+            }
+            return out.toArray(new String[0]);
+        }
     }
 
     private static Map<String, Match> load(Context ctx) {

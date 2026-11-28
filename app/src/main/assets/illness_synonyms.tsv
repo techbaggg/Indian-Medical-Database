@@ -1,238 +1,238 @@
 keyword	search_generic	display_category
-headache	paracetamol	Headache & Migraine
-head ache	paracetamol	Headache & Migraine
-migraine	sumatriptan	Headache & Migraine
-tension headache	paracetamol	Headache & Migraine
-sinus headache	paracetamol	Headache & Migraine
-fever	paracetamol	Fever & Body Ache
-high temperature	paracetamol	Fever & Body Ache
-viral fever	paracetamol	Fever & Body Ache
-body ache	paracetamol	Fever & Body Ache
-body pain	paracetamol	Fever & Body Ache
-chills	paracetamol	Fever & Body Ache
-toothache	ketorolac	Toothache & Dental Pain
-tooth ache	ketorolac	Toothache & Dental Pain
-dental pain	ketorolac	Toothache & Dental Pain
-gum pain	aceclofenac	Toothache & Dental Pain
-wisdom tooth pain	ketorolac	Toothache & Dental Pain
-joint pain	aceclofenac	Joint Pain & Arthritis
-arthritis	aceclofenac	Joint Pain & Arthritis
-knee pain	etoricoxib	Joint Pain & Arthritis
-osteoarthritis	etoricoxib	Joint Pain & Arthritis
-rheumatoid arthritis	aceclofenac	Joint Pain & Arthritis
-gout	febuxostat	Gout & Uric Acid
-uric acid	allopurinol	Gout & Uric Acid
-back pain	aceclofenac	Back Pain & Muscle Spasm
-backache	aceclofenac	Back Pain & Muscle Spasm
-back ache	aceclofenac	Back Pain & Muscle Spasm
-neck pain	aceclofenac	Back Pain & Muscle Spasm
-sciatica	thiocolchicoside	Back Pain & Muscle Spasm
-muscle spasm	thiocolchicoside	Back Pain & Muscle Spasm
-muscle pull	chlorzoxazone	Back Pain & Muscle Spasm
-sprain	diclofenac	Back Pain & Muscle Spasm
-period pain	mefenamic acid	Period Pain & Cramps
-menstrual cramps	mefenamic acid	Period Pain & Cramps
-dysmenorrhea	drotaverine	Period Pain & Cramps
-common cold	cetirizine	Cold & Nasal Congestion
-cold	cetirizine	Cold & Nasal Congestion
-runny nose	cetirizine	Cold & Nasal Congestion
-sneezing	levocetirizine	Cold & Nasal Congestion
-blocked nose	xylometazoline	Cold & Nasal Congestion
-nasal congestion	xylometazoline	Cold & Nasal Congestion
-sinusitis	fexofenadine	Cold & Nasal Congestion
-dry cough	dextromethorphan	Dry Cough
-tickly throat	dextromethorphan	Dry Cough
-allergic cough	levodropropizine	Dry Cough
-wet cough	ambroxol	Wet Cough & Congestion
-productive cough	ambroxol	Wet Cough & Congestion
-phlegm	bromhexine	Wet Cough & Congestion
-chest congestion	ambroxol	Wet Cough & Congestion
-mucus	acetylcysteine	Wet Cough & Congestion
-sore throat	azithromycin	Sore Throat & Tonsillitis
-throat pain	azithromycin	Sore Throat & Tonsillitis
-tonsillitis	amoxycillin	Sore Throat & Tonsillitis
-pharyngitis	azithromycin	Sore Throat & Tonsillitis
-asthma	salbutamol	Asthma & Breathing
-wheezing	salbutamol	Asthma & Breathing
-shortness of breath	budesonide	Asthma & Breathing
-breathlessness	salbutamol	Asthma & Breathing
-copd	budesonide	Asthma & Breathing
-bronchitis	acebrophylline	Asthma & Breathing
-skin allergy	hydroxyzine	Skin Allergy & Itching
-itching	hydroxyzine	Skin Allergy & Itching
-urticaria	bilastine	Skin Allergy & Itching
-hives	bilastine	Skin Allergy & Itching
-prickly heat	calamine	Skin Allergy & Itching
-rash	loratadine	Skin Allergy & Itching
-acidity	pantoprazole	Acidity & GERD
-gas	pantoprazole	Acidity & GERD
-heartburn	pantoprazole	Acidity & GERD
-heart burn	pantoprazole	Acidity & GERD
-acid reflux	rabeprazole	Acidity & GERD
-gerd	pantoprazole	Acidity & GERD
-gastritis	omeprazole	Acidity & GERD
-stomach burn	esomeprazole	Acidity & GERD
-bloating	pantoprazole	Bloating & Indigestion
-indigestion	fungal diastase	Bloating & Indigestion
-flatulence	simethicone	Bloating & Indigestion
-belching	rabeprazole	Bloating & Indigestion
-heavy stomach	pantoprazole	Bloating & Indigestion
-stomach pain	dicyclomine	Stomach Pain & Cramps
-stomachache	dicyclomine	Stomach Pain & Cramps
-stomach ache	dicyclomine	Stomach Pain & Cramps
-abdominal cramps	drotaverine	Stomach Pain & Cramps
-colic	dicyclomine	Stomach Pain & Cramps
-gallstone pain	drotaverine	Stomach Pain & Cramps
-nausea	ondansetron	Nausea & Vomiting
-vomiting	ondansetron	Nausea & Vomiting
-motion sickness	ondansetron	Nausea & Vomiting
-morning sickness	doxylamine	Nausea & Vomiting
-diarrhea	ofloxacin	Diarrhea & Loose Motion
-diarrhoea	ofloxacin	Diarrhea & Loose Motion
-loose motion	loperamide	Diarrhea & Loose Motion
-loose motions	loperamide	Diarrhea & Loose Motion
-dysentery	metronidazole	Diarrhea & Loose Motion
-food poisoning	ofloxacin	Diarrhea & Loose Motion
-stomach infection	ornidazole	Diarrhea & Loose Motion
-constipation	lactulose	Constipation & Piles
-hard stool	lactulose	Constipation & Piles
-piles	calcium dobesilate	Constipation & Piles
-hemorrhoids	calcium dobesilate	Constipation & Piles
-anal fissure	lactulose	Constipation & Piles
-ulcer	sucralfate	Peptic & Mouth Ulcer
-peptic ulcer	sucralfate	Peptic & Mouth Ulcer
-mouth ulcer	choline salicylate	Peptic & Mouth Ulcer
-fatty liver	ursodeoxycholic acid	Liver Health
-jaundice	ursodeoxycholic acid	Liver Health
-liver protection	silymarin	Liver Health
-bacterial infection	amoxycillin	Bacterial Infection
-boil	amoxycillin	Bacterial Infection
-abscess	amoxycillin	Bacterial Infection
-wound infection	cefixime	Bacterial Infection
-cellulitis	linezolid	Bacterial Infection
-urine infection	nitrofurantoin	Urine Infection (UTI)
-uti	nitrofurantoin	Urine Infection (UTI)
-burning urination	disodium hydrogen citrate	Urine Infection (UTI)
-painful urination	norfloxacin	Urine Infection (UTI)
-typhoid	cefixime	Typhoid
-enteric fever	cefixime	Typhoid
-malaria	artemether	Malaria
-dengue	paracetamol	Dengue & Chikungunya
-chikungunya	paracetamol	Dengue & Chikungunya
-ringworm	itraconazole	Fungal Infection
-ring worm	itraconazole	Fungal Infection
-fungal infection	itraconazole	Fungal Infection
-jock itch	terbinafine	Fungal Infection
-athlete foot	terbinafine	Fungal Infection
-candidiasis	fluconazole	Fungal Infection
-dandruff	ketoconazole	Fungal Infection
-worms	albendazole	Worms & Deworming
-deworming	albendazole	Worms & Deworming
-pinworm	albendazole	Worms & Deworming
+headache	paracetamol,ibuprofen,naproxen,aceclofenac,diclofenac,aspirin,sumatriptan,propyphenazone	Headache & Migraine
+head ache	paracetamol,ibuprofen,naproxen,aceclofenac,diclofenac,aspirin,sumatriptan,propyphenazone	Headache & Migraine
+migraine	sumatriptan,naproxen,flunarizine,paracetamol,propranolol	Headache & Migraine
+tension headache	paracetamol,ibuprofen,naproxen,aspirin,propyphenazone	Headache & Migraine
+sinus headache	paracetamol,ibuprofen,cetirizine,phenylephrine	Headache & Migraine
+fever	paracetamol,ibuprofen,mefenamic acid	Fever & Body Ache
+high temperature	paracetamol,ibuprofen,mefenamic acid	Fever & Body Ache
+viral fever	paracetamol,ibuprofen,mefenamic acid	Fever & Body Ache
+body ache	paracetamol,ibuprofen,aceclofenac,diclofenac	Fever & Body Ache
+body pain	paracetamol,ibuprofen,aceclofenac,diclofenac	Fever & Body Ache
+chills	paracetamol,ibuprofen	Fever & Body Ache
+toothache	ketorolac,aceclofenac,diclofenac,paracetamol,ibuprofen	Toothache & Dental Pain
+tooth ache	ketorolac,aceclofenac,diclofenac,paracetamol,ibuprofen	Toothache & Dental Pain
+dental pain	ketorolac,aceclofenac,diclofenac,paracetamol,ibuprofen	Toothache & Dental Pain
+gum pain	aceclofenac,diclofenac,ketorolac	Toothache & Dental Pain
+wisdom tooth pain	ketorolac,aceclofenac,diclofenac	Toothache & Dental Pain
+joint pain	aceclofenac,etoricoxib,diclofenac,ibuprofen	Joint Pain & Arthritis
+arthritis	aceclofenac,etoricoxib,diclofenac	Joint Pain & Arthritis
+knee pain	etoricoxib,aceclofenac,diclofenac	Joint Pain & Arthritis
+osteoarthritis	etoricoxib,aceclofenac,diclofenac	Joint Pain & Arthritis
+rheumatoid arthritis	aceclofenac,etoricoxib,diclofenac	Joint Pain & Arthritis
+gout	febuxostat,allopurinol,etoricoxib	Gout & Uric Acid
+uric acid	allopurinol,febuxostat	Gout & Uric Acid
+back pain	aceclofenac,thiocolchicoside,diclofenac,chlorzoxazone,tizanidine	Back Pain & Muscle Spasm
+backache	aceclofenac,thiocolchicoside,diclofenac,chlorzoxazone	Back Pain & Muscle Spasm
+back ache	aceclofenac,thiocolchicoside,diclofenac,chlorzoxazone	Back Pain & Muscle Spasm
+neck pain	aceclofenac,thiocolchicoside,diclofenac	Back Pain & Muscle Spasm
+sciatica	thiocolchicoside,pregabalin,aceclofenac	Back Pain & Muscle Spasm
+muscle spasm	thiocolchicoside,chlorzoxazone,tizanidine	Back Pain & Muscle Spasm
+muscle pull	chlorzoxazone,diclofenac,aceclofenac	Back Pain & Muscle Spasm
+sprain	diclofenac,aceclofenac,ibuprofen	Back Pain & Muscle Spasm
+period pain	mefenamic acid,dicyclomine,drotaverine	Period Pain & Cramps
+menstrual cramps	mefenamic acid,dicyclomine,drotaverine	Period Pain & Cramps
+dysmenorrhea	drotaverine,mefenamic acid	Period Pain & Cramps
+common cold	cetirizine,levocetirizine,fexofenadine,phenylephrine,paracetamol	Cold & Nasal Congestion
+cold	cetirizine,levocetirizine,fexofenadine,phenylephrine	Cold & Nasal Congestion
+runny nose	cetirizine,levocetirizine,fexofenadine	Cold & Nasal Congestion
+sneezing	levocetirizine,cetirizine,fexofenadine	Cold & Nasal Congestion
+blocked nose	xylometazoline,phenylephrine	Cold & Nasal Congestion
+nasal congestion	xylometazoline,phenylephrine,cetirizine	Cold & Nasal Congestion
+sinusitis	fexofenadine,cetirizine,amoxycillin	Cold & Nasal Congestion
+dry cough	dextromethorphan,levodropropizine,chlorpheniramine	Dry Cough
+tickly throat	dextromethorphan,levodropropizine	Dry Cough
+allergic cough	levodropropizine,dextromethorphan,montelukast	Dry Cough
+wet cough	ambroxol,guaifenesin,terbutaline,bromhexine	Wet Cough & Congestion
+productive cough	ambroxol,guaifenesin,bromhexine	Wet Cough & Congestion
+phlegm	bromhexine,ambroxol,acetylcysteine	Wet Cough & Congestion
+chest congestion	ambroxol,guaifenesin,terbutaline	Wet Cough & Congestion
+mucus	acetylcysteine,ambroxol,bromhexine	Wet Cough & Congestion
+sore throat	azithromycin,amoxycillin,povidone iodine	Sore Throat & Tonsillitis
+throat pain	azithromycin,amoxycillin,benzydamine	Sore Throat & Tonsillitis
+tonsillitis	amoxycillin,azithromycin,cefixime	Sore Throat & Tonsillitis
+pharyngitis	azithromycin,amoxycillin	Sore Throat & Tonsillitis
+asthma	salbutamol,budesonide,formoterol,montelukast	Asthma & Breathing
+wheezing	salbutamol,budesonide,montelukast	Asthma & Breathing
+shortness of breath	budesonide,salbutamol,acebrophylline	Asthma & Breathing
+breathlessness	salbutamol,budesonide,acebrophylline	Asthma & Breathing
+copd	budesonide,formoterol,tiotropium	Asthma & Breathing
+bronchitis	acebrophylline,salbutamol,azithromycin	Asthma & Breathing
+skin allergy	hydroxyzine,bilastine,cetirizine,loratadine	Skin Allergy & Itching
+itching	hydroxyzine,cetirizine,calamine	Skin Allergy & Itching
+urticaria	bilastine,cetirizine,hydroxyzine	Skin Allergy & Itching
+hives	bilastine,cetirizine,hydroxyzine	Skin Allergy & Itching
+prickly heat	calamine,hydroxyzine	Skin Allergy & Itching
+rash	loratadine,cetirizine,hydroxyzine	Skin Allergy & Itching
+acidity	pantoprazole,rabeprazole,omeprazole,esomeprazole,famotidine	Acidity & GERD
+gas	pantoprazole,rabeprazole,domperidone,simethicone	Acidity & GERD
+heartburn	pantoprazole,rabeprazole,omeprazole,magaldrate	Acidity & GERD
+heart burn	pantoprazole,rabeprazole,omeprazole,magaldrate	Acidity & GERD
+acid reflux	rabeprazole,pantoprazole,esomeprazole	Acidity & GERD
+gerd	pantoprazole,rabeprazole,esomeprazole	Acidity & GERD
+gastritis	omeprazole,pantoprazole,rabeprazole	Acidity & GERD
+stomach burn	esomeprazole,pantoprazole,rabeprazole	Acidity & GERD
+bloating	pantoprazole,domperidone,simethicone,levosulpiride	Bloating & Indigestion
+indigestion	fungal diastase,pantoprazole,domperidone	Bloating & Indigestion
+flatulence	simethicone,pantoprazole	Bloating & Indigestion
+belching	rabeprazole,pantoprazole,domperidone	Bloating & Indigestion
+heavy stomach	pantoprazole,domperidone,fungal diastase	Bloating & Indigestion
+stomach pain	dicyclomine,drotaverine,hyoscine	Stomach Pain & Cramps
+stomachache	dicyclomine,drotaverine,hyoscine	Stomach Pain & Cramps
+stomach ache	dicyclomine,drotaverine,hyoscine	Stomach Pain & Cramps
+abdominal cramps	drotaverine,dicyclomine	Stomach Pain & Cramps
+colic	dicyclomine,drotaverine	Stomach Pain & Cramps
+gallstone pain	drotaverine,dicyclomine,ursodeoxycholic acid	Stomach Pain & Cramps
+nausea	ondansetron,domperidone,metoclopramide	Nausea & Vomiting
+vomiting	ondansetron,domperidone,metoclopramide	Nausea & Vomiting
+motion sickness	ondansetron,cinnarizine,domperidone	Nausea & Vomiting
+morning sickness	doxylamine,pyridoxine,ondansetron	Nausea & Vomiting
+diarrhea	ofloxacin,ornidazole,racecadotril,loperamide	Diarrhea & Loose Motion
+diarrhoea	ofloxacin,ornidazole,racecadotril,loperamide	Diarrhea & Loose Motion
+loose motion	loperamide,ofloxacin,ornidazole,racecadotril	Diarrhea & Loose Motion
+loose motions	loperamide,ofloxacin,ornidazole,racecadotril	Diarrhea & Loose Motion
+dysentery	metronidazole,ofloxacin,ornidazole	Diarrhea & Loose Motion
+food poisoning	ofloxacin,ornidazole,ondansetron	Diarrhea & Loose Motion
+stomach infection	ornidazole,ofloxacin,metronidazole	Diarrhea & Loose Motion
+constipation	lactulose,polyethylene glycol,bisacodyl,ispaghula	Constipation & Piles
+hard stool	lactulose,bisacodyl,ispaghula	Constipation & Piles
+piles	calcium dobesilate,lactulose,lidocaine	Constipation & Piles
+hemorrhoids	calcium dobesilate,lactulose	Constipation & Piles
+anal fissure	lactulose,lidocaine	Constipation & Piles
+ulcer	sucralfate,pantoprazole,rabeprazole	Peptic & Mouth Ulcer
+peptic ulcer	sucralfate,pantoprazole,omeprazole	Peptic & Mouth Ulcer
+mouth ulcer	choline salicylate,b-complex	Peptic & Mouth Ulcer
+fatty liver	ursodeoxycholic acid,silymarin	Liver Health
+jaundice	ursodeoxycholic acid,silymarin	Liver Health
+liver protection	silymarin,ursodeoxycholic acid	Liver Health
+bacterial infection	amoxycillin,cefixime,cefuroxime,azithromycin	Bacterial Infection
+boil	amoxycillin,cefuroxime,mupirocin	Bacterial Infection
+abscess	amoxycillin,clindamycin,linezolid	Bacterial Infection
+wound infection	cefixime,amoxycillin,mupirocin	Bacterial Infection
+cellulitis	linezolid,amoxycillin,cefixime	Bacterial Infection
+urine infection	nitrofurantoin,norfloxacin,fosfomycin	Urine Infection (UTI)
+uti	nitrofurantoin,norfloxacin,fosfomycin	Urine Infection (UTI)
+burning urination	disodium hydrogen citrate,nitrofurantoin,norfloxacin	Urine Infection (UTI)
+painful urination	norfloxacin,nitrofurantoin,disodium hydrogen citrate	Urine Infection (UTI)
+typhoid	cefixime,azithromycin,ceftriaxone	Typhoid
+enteric fever	cefixime,azithromycin,ceftriaxone	Typhoid
+malaria	artemether,lumefantrine,chloroquine	Malaria
+dengue	paracetamol,carica papaya	Dengue & Chikungunya
+chikungunya	paracetamol,aceclofenac	Dengue & Chikungunya
+ringworm	itraconazole,terbinafine,fluconazole,clotrimazole	Fungal Infection
+ring worm	itraconazole,terbinafine,fluconazole,clotrimazole	Fungal Infection
+fungal infection	itraconazole,fluconazole,terbinafine,clotrimazole	Fungal Infection
+jock itch	terbinafine,itraconazole,clotrimazole	Fungal Infection
+athlete foot	terbinafine,clotrimazole,itraconazole	Fungal Infection
+candidiasis	fluconazole,clotrimazole,itraconazole	Fungal Infection
+dandruff	ketoconazole,clotrimazole	Fungal Infection
+worms	albendazole,ivermectin	Worms & Deworming
+deworming	albendazole,ivermectin	Worms & Deworming
+pinworm	albendazole,ivermectin	Worms & Deworming
 tapeworm	albendazole	Worms & Deworming
-scabies	permethrin	Scabies & Lice
-lice	permethrin	Scabies & Lice
-herpes	acyclovir	Viral Skin Infection
-shingles	valacyclovir	Viral Skin Infection
-cold sore	acyclovir	Viral Skin Infection
-chickenpox	acyclovir	Viral Skin Infection
-high bp	telmisartan	High Blood Pressure
-hypertension	telmisartan	High Blood Pressure
-high blood pressure	telmisartan	High Blood Pressure
-bp	telmisartan	High Blood Pressure
+scabies	permethrin,ivermectin	Scabies & Lice
+lice	permethrin,ivermectin	Scabies & Lice
+herpes	acyclovir,valacyclovir	Viral Skin Infection
+shingles	valacyclovir,acyclovir	Viral Skin Infection
+cold sore	acyclovir,valacyclovir	Viral Skin Infection
+chickenpox	acyclovir,calamine	Viral Skin Infection
+high bp	telmisartan,amlodipine,metoprolol,losartan,cilnidipine,ramipril	High Blood Pressure
+hypertension	telmisartan,amlodipine,metoprolol,losartan,cilnidipine	High Blood Pressure
+high blood pressure	telmisartan,amlodipine,metoprolol,losartan,cilnidipine	High Blood Pressure
+bp	telmisartan,amlodipine,metoprolol	High Blood Pressure
 low bp	midodrine	Low Blood Pressure
 hypotension	midodrine	Low Blood Pressure
-dizziness on standing	midodrine	Low Blood Pressure
-high cholesterol	atorvastatin	Cholesterol & Triglycerides
-high triglycerides	fenofibrate	Cholesterol & Triglycerides
-dyslipidemia	rosuvastatin	Cholesterol & Triglycerides
-cholesterol	atorvastatin	Cholesterol & Triglycerides
-chest pain	aspirin	Heart & Angina
-angina	nitroglycerin	Heart & Angina
-heart attack prevention	aspirin	Heart & Angina
-blood thinner	clopidogrel	Heart & Angina
-swelling in legs	furosemide	Edema & Water Retention
-edema	furosemide	Edema & Water Retention
-water retention	torsemide	Edema & Water Retention
-heart failure	spironolactone	Edema & Water Retention
-anemia	ferrous ascorbate	Anemia & Low Hemoglobin
-anaemia	ferrous ascorbate	Anemia & Low Hemoglobin
-low hemoglobin	ferrous ascorbate	Anemia & Low Hemoglobin
-iron deficiency	ferrous ascorbate	Anemia & Low Hemoglobin
-bleeding	tranexamic acid	Bleeding Control
-heavy periods	tranexamic acid	Bleeding Control
-nosebleed	ethamsylate	Bleeding Control
-diabetes	metformin	Diabetes & Blood Sugar
-high blood sugar	metformin	Diabetes & Blood Sugar
-type 2 diabetes	metformin	Diabetes & Blood Sugar
-sugar	metformin	Diabetes & Blood Sugar
+dizziness on standing	midodrine,betahistine	Low Blood Pressure
+high cholesterol	atorvastatin,rosuvastatin,fenofibrate	Cholesterol & Triglycerides
+high triglycerides	fenofibrate,atorvastatin,rosuvastatin	Cholesterol & Triglycerides
+dyslipidemia	rosuvastatin,atorvastatin,fenofibrate	Cholesterol & Triglycerides
+cholesterol	atorvastatin,rosuvastatin	Cholesterol & Triglycerides
+chest pain	aspirin,clopidogrel,nitroglycerin,isosorbide	Heart & Angina
+angina	nitroglycerin,isosorbide,aspirin	Heart & Angina
+heart attack prevention	aspirin,clopidogrel,atorvastatin	Heart & Angina
+blood thinner	clopidogrel,aspirin	Heart & Angina
+swelling in legs	furosemide,torsemide,spironolactone	Edema & Water Retention
+edema	furosemide,torsemide,spironolactone	Edema & Water Retention
+water retention	torsemide,furosemide,spironolactone	Edema & Water Retention
+heart failure	spironolactone,furosemide,torsemide	Edema & Water Retention
+anemia	ferrous ascorbate,folic acid,methylcobalamin	Anemia & Low Hemoglobin
+anaemia	ferrous ascorbate,folic acid,methylcobalamin	Anemia & Low Hemoglobin
+low hemoglobin	ferrous ascorbate,folic acid	Anemia & Low Hemoglobin
+iron deficiency	ferrous ascorbate,folic acid	Anemia & Low Hemoglobin
+bleeding	tranexamic acid,ethamsylate	Bleeding Control
+heavy periods	tranexamic acid,ethamsylate	Bleeding Control
+nosebleed	ethamsylate,tranexamic acid	Bleeding Control
+diabetes	metformin,glimepiride,sitagliptin,teneligliptin,dapagliflozin	Diabetes & Blood Sugar
+high blood sugar	metformin,glimepiride,sitagliptin,teneligliptin	Diabetes & Blood Sugar
+type 2 diabetes	metformin,glimepiride,dapagliflozin,empagliflozin	Diabetes & Blood Sugar
+sugar	metformin,glimepiride	Diabetes & Blood Sugar
 low blood sugar	dextrose	Hypoglycemia
 hypoglycemia	dextrose	Hypoglycemia
-thyroid	levothyroxine	Thyroid
+thyroid	levothyroxine,carbimazole	Thyroid
 hypothyroidism	levothyroxine	Thyroid
 high tsh	levothyroxine	Thyroid
-hyperthyroidism	carbimazole	Thyroid
+hyperthyroidism	carbimazole,propylthiouracil	Thyroid
 low tsh	carbimazole	Thyroid
-pcos	norethisterone	Hormones & PCOS
-irregular periods	norethisterone	Hormones & PCOS
+pcos	norethisterone,myo-inositol,metformin	Hormones & PCOS
+irregular periods	norethisterone,myo-inositol	Hormones & PCOS
 period delay	norethisterone	Hormones & PCOS
-contraception	levonorgestrel	Hormones & PCOS
-vertigo	betahistine	Vertigo & Dizziness
-dizziness	betahistine	Vertigo & Dizziness
-spinning head	betahistine	Vertigo & Dizziness
-labyrinthitis	cinnarizine	Vertigo & Dizziness
-nerve pain	pregabalin	Nerve Pain & Neuropathy
-neuropathy	pregabalin	Nerve Pain & Neuropathy
-tingling	methylcobalamin	Nerve Pain & Neuropathy
-numbness	pregabalin	Nerve Pain & Neuropathy
-diabetic neuropathy	pregabalin	Nerve Pain & Neuropathy
-seizures	levetiracetam	Seizures & Epilepsy
-epilepsy	levetiracetam	Seizures & Epilepsy
-fits	sodium valproate	Seizures & Epilepsy
-convulsions	phenytoin	Seizures & Epilepsy
-anxiety	escitalopram	Anxiety & Panic
-panic attack	clonazepam	Anxiety & Panic
-stress	escitalopram	Anxiety & Panic
-palpitations	propranolol	Anxiety & Panic
-depression	sertraline	Depression
-low mood	sertraline	Depression
-insomnia	zolpidem	Sleep & Insomnia
-sleeplessness	zolpidem	Sleep & Insomnia
-sleep disorder	melatonin	Sleep & Insomnia
-acne	adapalene	Acne & Pimples
-pimples	clindamycin	Acne & Pimples
-blackheads	adapalene	Acne & Pimples
-eczema	mometasone	Eczema & Dermatitis
-dermatitis	betamethasone	Eczema & Dermatitis
-psoriasis	clobetasol	Eczema & Dermatitis
-skin inflammation	mometasone	Eczema & Dermatitis
-burns	silver sulfadiazine	Burns & Wounds
-cuts	mupirocin	Burns & Wounds
-minor wounds	framycetin	Burns & Wounds
-antiseptic	povidone iodine	Burns & Wounds
-hair fall	minoxidil	Hair Fall & Alopecia
-hair loss	minoxidil	Hair Fall & Alopecia
-alopecia	minoxidil	Hair Fall & Alopecia
+contraception	levonorgestrel,ethinylestradiol	Hormones & PCOS
+vertigo	betahistine,cinnarizine,prochlorperazine	Vertigo & Dizziness
+dizziness	betahistine,cinnarizine	Vertigo & Dizziness
+spinning head	betahistine,cinnarizine	Vertigo & Dizziness
+labyrinthitis	cinnarizine,betahistine	Vertigo & Dizziness
+nerve pain	pregabalin,methylcobalamin,gabapentin,amitriptyline	Nerve Pain & Neuropathy
+neuropathy	pregabalin,gabapentin,methylcobalamin	Nerve Pain & Neuropathy
+tingling	methylcobalamin,pregabalin	Nerve Pain & Neuropathy
+numbness	pregabalin,methylcobalamin	Nerve Pain & Neuropathy
+diabetic neuropathy	pregabalin,methylcobalamin,gabapentin	Nerve Pain & Neuropathy
+seizures	levetiracetam,sodium valproate,phenytoin,carbamazepine	Seizures & Epilepsy
+epilepsy	levetiracetam,sodium valproate,phenytoin	Seizures & Epilepsy
+fits	sodium valproate,levetiracetam,phenytoin	Seizures & Epilepsy
+convulsions	phenytoin,levetiracetam,sodium valproate	Seizures & Epilepsy
+anxiety	escitalopram,clonazepam,alprazolam,propranolol	Anxiety & Panic
+panic attack	clonazepam,alprazolam,escitalopram	Anxiety & Panic
+stress	escitalopram,propranolol	Anxiety & Panic
+palpitations	propranolol,metoprolol	Anxiety & Panic
+depression	sertraline,fluoxetine,escitalopram	Depression
+low mood	sertraline,escitalopram	Depression
+insomnia	zolpidem,melatonin,etizolam	Sleep & Insomnia
+sleeplessness	zolpidem,melatonin	Sleep & Insomnia
+sleep disorder	melatonin,zolpidem	Sleep & Insomnia
+acne	adapalene,clindamycin,benzoyl peroxide,isotretinoin	Acne & Pimples
+pimples	clindamycin,adapalene,benzoyl peroxide	Acne & Pimples
+blackheads	adapalene,benzoyl peroxide	Acne & Pimples
+eczema	mometasone,betamethasone,clobetasol,tacrolimus	Eczema & Dermatitis
+dermatitis	betamethasone,mometasone,clobetasol	Eczema & Dermatitis
+psoriasis	clobetasol,tacrolimus,mometasone	Eczema & Dermatitis
+skin inflammation	mometasone,betamethasone	Eczema & Dermatitis
+burns	silver sulfadiazine,mupirocin,povidone iodine	Burns & Wounds
+cuts	mupirocin,framycetin,povidone iodine	Burns & Wounds
+minor wounds	framycetin,mupirocin,povidone iodine	Burns & Wounds
+antiseptic	povidone iodine,framycetin	Burns & Wounds
+hair fall	minoxidil,biotin	Hair Fall & Alopecia
+hair loss	minoxidil,biotin	Hair Fall & Alopecia
+alopecia	minoxidil,biotin	Hair Fall & Alopecia
 dry eyes	carboxymethylcellulose	Eye Care
 eye irritation	carboxymethylcellulose	Eye Care
-red eye	moxifloxacin	Eye Care
-eye infection	moxifloxacin	Eye Care
-conjunctivitis	tobramycin	Eye Care
-ear pain	ofloxacin	Ear Care
-ear infection	ofloxacin	Ear Care
-ear wax	paradichlorobenzene	Ear Care
-increase appetite	cyproheptadine	Appetite & Weight
-loss of appetite	cyproheptadine	Appetite & Weight
+red eye	moxifloxacin,tobramycin	Eye Care
+eye infection	moxifloxacin,tobramycin	Eye Care
+conjunctivitis	tobramycin,moxifloxacin	Eye Care
+ear pain	ofloxacin,clotrimazole	Ear Care
+ear infection	ofloxacin,clotrimazole	Ear Care
+ear wax	paradichlorobenzene,benzocaine	Ear Care
+increase appetite	cyproheptadine,tricholine	Appetite & Weight
+loss of appetite	cyproheptadine,tricholine	Appetite & Weight
 weight gain	cyproheptadine	Appetite & Weight
-vitamin d deficiency	cholecalciferol	Vitamin D & Calcium
-bone weakness	calcium carbonate	Vitamin D & Calcium
-osteoporosis	alendronate	Vitamin D & Calcium
-calcium	calcium carbonate	Vitamin D & Calcium
-general weakness	multivitamins	Vitamins & Fatigue
-fatigue	multivitamins	Vitamins & Fatigue
-immunity	multivitamins	Vitamins & Fatigue
-mouth sores	b-complex	Vitamins & Fatigue
-erectile dysfunction	sildenafil	Urology & Wellness
-premature ejaculation	dapoxetine	Urology & Wellness
-kidney stone	tamsulosin	Kidney Stone
-renal colic	potassium citrate	Kidney Stone
+vitamin d deficiency	cholecalciferol,calcium carbonate	Vitamin D & Calcium
+bone weakness	calcium carbonate,cholecalciferol,alendronate	Vitamin D & Calcium
+osteoporosis	alendronate,calcium carbonate,cholecalciferol	Vitamin D & Calcium
+calcium	calcium carbonate,cholecalciferol	Vitamin D & Calcium
+general weakness	multivitamins,b-complex	Vitamins & Fatigue
+fatigue	multivitamins,b-complex	Vitamins & Fatigue
+immunity	multivitamins,cholecalciferol	Vitamins & Fatigue
+mouth sores	b-complex,choline salicylate	Vitamins & Fatigue
+erectile dysfunction	sildenafil,tadalafil	Urology & Wellness
+premature ejaculation	dapoxetine,sildenafil	Urology & Wellness
+kidney stone	tamsulosin,potassium citrate	Kidney Stone
+renal colic	potassium citrate,tamsulosin,drotaverine	Kidney Stone

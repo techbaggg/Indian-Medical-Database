@@ -295,9 +295,13 @@ public class MainActivity extends Activity {
             list.removeAllViews();
             String query = q.getText().toString().trim();
             if (query.length() < 3) { list.addView(tv("Enter at least 3 letters.", 15)); return; }
+            IllnessSynonyms.Match syn = IllnessSynonyms.lookup(this, query);
+            if (syn != null) {
+                illnessSynonymSearch(syn, false);
+                return;
+            }
             list.addView(tv("Searching Indian medicine catalogue…", 14));
-            catalogSearchAsync(query, 300, res -> {
-                if (res.size() >= 10) { showIndianList(list, query, res, null); return; }
+            catalogSearchAsync(query, 100, res -> {
                 priceExec.execute(() -> {
                     final List<PriceItem> extra = PriceCatalog.searchAllSmart(this, query, "", 0, 5000, null);
                     postUi(() -> { if (!isFinishing() && !isDestroyed()) showIndianList(list, query, res, extra); });
@@ -335,14 +339,67 @@ public class MainActivity extends Activity {
         if (money) db = 3;
         medVoiceDb = db;
         if (money) { priceVoiceAnswer(text); return; }
-        if (routeIllness(text, 0)) return;
         IllnessSynonyms.Match syn = IllnessSynonyms.lookup(this, text);
         if (syn != null && db != 3) {
-            toast(syn.displayCategory + " → " + syn.searchGeneric);
-            medicineVoiceAnswer(0, syn.searchGeneric);
+            if (medVoiceBox != null) medVoiceBox.setText(syn.keyword);
+            illnessSynonymSearch(syn, true);
             return;
         }
+        if (routeIllness(text, 0)) return;
         if (db == 3) priceVoiceAnswer(text); else medicineVoiceAnswer(0, text);
+    }
+
+    void illnessSynonymSearch(final IllnessSynonyms.Match syn, final boolean speak) {
+        if (medList != null) {
+            medList.removeAllViews();
+            medList.addView(tv("Searching medicines for " + syn.displayCategory + "…", 14));
+        }
+        if (speak) schedulePleaseWaitSpeech();
+        final String[] generics = syn.generics();
+        priceExec.execute(() -> {
+            List<PriceItem> merged = new ArrayList<>();
+            Set<String> seen = new HashSet<>();
+            for (String g : generics) {
+                List<PriceItem> found = PriceCatalog.searchAllSmart(this, g, "", 0, 1500, null);
+                if (found != null) {
+                    for (PriceItem it : found) {
+                        if (seen.add(it.key)) {
+                            merged.add(it);
+                            if (merged.size() >= 300) break;
+                        }
+                    }
+                }
+                if (merged.size() >= 300) break;
+            }
+            // Sort across all mapped generics with blockbuster OTC brands first
+            merged.sort((a, b) -> BrandTierRanker.compare(a, b, syn.keyword));
+            final List<PriceItem> finalItems = merged;
+            postUi(() -> {
+                if (speak) cancelPleaseWaitSpeech();
+                if (isFinishing() || isDestroyed()) return;
+                if (medList != null) {
+                    medList.removeAllViews();
+                    if (finalItems.isEmpty()) {
+                        medList.addView(tv("No matches found for " + syn.displayCategory + ".", 15));
+                        if (speak) askSay("I could not find medicines for " + syn.displayCategory + ".");
+                        return;
+                    }
+                    medList.addView(tv(syn.displayCategory + " · Showing " + finalItems.size() + " matches. Top OTC & blockbuster brands shown first (5 at a time).", 13));
+                    List<java.util.function.Supplier<View>> rows = new ArrayList<>();
+                    for (final PriceItem it : finalItems) rows.add(() -> priceListRow(it, true));
+                    addRowsPaged(medList, rows);
+                }
+                if (speak && !finalItems.isEmpty()) {
+                    StringBuilder say = new StringBuilder("Found " + finalItems.size() + " medicines for " + syn.keyword + ". Top options include ");
+                    for (int i = 0; i < Math.min(2, finalItems.size()); i++) {
+                        if (i > 0) say.append(" and ");
+                        say.append(MedSpeech.speakable(finalItems.get(i).name)).append(" at ").append(PriceLogic.speakRupees(finalItems.get(i).mrp));
+                    }
+                    say.append(". Tap Details on any card.");
+                    askSay(say.toString());
+                }
+            });
+        });
     }
 
     boolean routeIllness(String spoken, int db) {
@@ -1339,7 +1396,7 @@ public class MainActivity extends Activity {
                 Set<String> keys = new HashSet<>();
                 for (Map<String, String> m : res) keys.add(PriceLogic.norm(nz(m.get("name"))));
                 Map<String, List<PriceItem>> pm = PriceCatalog.lookup(this, keys, null);
-                List<PriceItem> extra = res.size() < 10 ? PriceCatalog.searchAllSmart(this, matchedTerm, "", 0, 5000, null) : null;
+                List<PriceItem> extra = PriceCatalog.searchAllSmart(this, matchedTerm, "", 0, 5000, null);
 
                 // Try remaining voice recognition candidates (up to 5) if primary had 0 hits
                 if (res.isEmpty() && (extra == null || extra.isEmpty())) {

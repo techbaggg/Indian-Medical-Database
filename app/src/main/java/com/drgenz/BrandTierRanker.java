@@ -109,25 +109,33 @@ public final class BrandTierRanker {
                 "monocef", "monocef-o", "monocef o", "betadine", "electral", "budecort",
                 "cilacar", "cilacar-t", "cilacar t", "manforce");
 
-        // Tier 3: Top 21-30 Selling Medicine Brands in India
+        // Tier 3: Top 21-30 Selling Medicine Brands in India + Top OTC Blockbusters
         putBrands(3,
                 "telma", "telma-h", "telma h", "telma-am", "telma am",
                 "lantus", "rosuvas", "rybelsus", "shelcal", "shelcal-500", "shelcal 500", "shelcal-xt", "shelcal xt",
-                "duphaston", "becosules", "dolo", "dolo-650", "dolo 650", "calpol", "januvia");
+                "duphaston", "becosules", "dolo", "dolo-650", "dolo 650", "calpol", "januvia",
+                "crocin", "saridon", "disprin", "voveran", "brufen", "naprosyn");
 
         // Tier 4: Top 31-40 Selling Medicine Brands in India
         putBrands(4,
                 "azithral", "moxikind-cv", "moxikind cv", "moxikind",
                 "omez", "omez-dsr", "omez dsr", "aciloc", "rantac",
                 "t-bact", "t bact", "novomix", "chymoral", "chymoral forte",
-                "asthalin", "vertin");
+                "asthalin", "vertin",
+                "pantocid", "pantocid-dsr", "pantocid dsr", "razo", "razo-d", "razo d",
+                "meftal", "meftal-p", "meftal p", "meftal-spas", "meftal spas",
+                "ketorol", "nucoxia", "cyclopam", "drotin", "emeset", "domstal",
+                "amaryl", "atorva", "tonact", "zifi", "ciplox");
 
         // Tier 5: Top 41-50 Selling Medicine Brands in India
         putBrands(5,
                 "dexorange", "montair-lc", "montair lc", "montair",
                 "allegra", "ecosprin", "ecosprin-av", "ecosprin av",
                 "taxim-o", "taxim o", "taxim", "stamlo", "combiflam",
-                "neurobion", "neurobion forte", "unienzyme", "zincovit");
+                "neurobion", "neurobion forte", "unienzyme", "zincovit",
+                "sinarest", "wikoryl", "otrivin", "ascoril", "benadryl",
+                "gelusil", "digene", "roko", "flagyl", "duphalac", "dulcolax",
+                "lasix", "dytor", "aldactone", "volini", "moov", "supradyn");
     }
 
     private static void putBrands(int tier, String... roots) {
@@ -220,18 +228,29 @@ public final class BrandTierRanker {
      */
     public static int computeRankScore(
             String lowerKey, String manufacturer, String lowerQuery, boolean matchedName) {
-        int matchType;
-        if (matchedName) {
-            matchType = (lowerKey != null && lowerQuery != null && lowerKey.startsWith(lowerQuery)) ? 0 : 1;
-        } else {
-            matchType = 2; // Matched via composition / salt column
-        }
-
         int brandTier = getBrandTier(lowerKey);
         int companyTier = getCompanyTier(manufacturer);
+        boolean starts = matchedName && lowerKey != null && lowerQuery != null
+                && !lowerQuery.isEmpty() && lowerKey.startsWith(lowerQuery);
+
+        int bucket;
+        if (brandTier <= 5 && starts) {
+            bucket = 0; // Exact/prefix match of a blockbuster brand (e.g. "pan" -> Pan 40, Pan-D)
+        } else if (brandTier <= 3) {
+            bucket = 1; // Top OTC & IPM blockbuster brands (Dolo 650, Crocin, Calpol, Saridon, Disprin)
+        } else if (brandTier <= 5) {
+            bucket = 2; // Tier 4-5 blockbuster brands (Combiflam, Azithral, Ecosprin, Pantocid)
+        } else if (starts) {
+            bucket = 3; // Unranked brand prefix match
+        } else if (matchedName) {
+            bucket = 4; // Unranked brand substring match
+        } else {
+            bucket = 5; // Unranked composition / salt match
+        }
+
         int clampedLen = (lowerKey == null) ? 0 : Math.min(lowerKey.length(), 255);
 
-        return (matchType << 20)
+        return (bucket << 20)
                 | (brandTier << 16)
                 | (companyTier << 12)
                 | clampedLen;
