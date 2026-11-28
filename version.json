@@ -1,8 +1,8 @@
 {
-  "latestVersionCode": 64,
+  "latestVersionCode": 65,
   "minRequiredVersionCode": 40,
-  "versionName": "1.8.43",
-  "updateMessage": "A new version of Indian Medical Database is available with an interactive Health & Safety Tips screen (chaptered voice-narrated guide + 5 offline safety cards).",
+  "versionName": "1.8.44",
+  "updateMessage": "A new version of Indian Medical Database is available, fixing automatic voice readout when opening medicine details cards.",
   "playStoreUrl": "https://play.google.com/store/apps/details?id=com.drgenz.meddb",
   "websiteUrl": "https://drgenz.info"
 }

@@ -932,17 +932,19 @@ public class MainActivity extends Activity {
             if (speaking[0]) {
                 askStopAudio();
                 setIdleUi.run();
-            } else {
+            } else if (card.spoken != null && !card.spoken.trim().isEmpty() && !askTtsFailed) {
                 setSpeakingUi.run();
                 askOnSpeechDone = () -> postUi(setIdleUi);
                 askSay(card.spoken);
             }
         });
-        dlg.setOnShowListener(d -> {
+        if (card.spoken != null && !card.spoken.trim().isEmpty() && !askTtsFailed) {
             setSpeakingUi.run();
             askOnSpeechDone = () -> postUi(setIdleUi);
             askSay(card.spoken);
-        });
+        } else {
+            setIdleUi.run();
+        }
     }
 
     void applyBtnColor(Button b, int bgColor) {
@@ -1014,7 +1016,13 @@ public class MainActivity extends Activity {
                                 if (cb != null) cb.run();
                             }
                         }
-                        @Override public void onError(String utteranceId) { }
+                        @Override public void onError(String utteranceId) {
+                            if (utteranceId != null && utteranceId.equals(askLastUtteranceId)) {
+                                Runnable cb = askOnSpeechDone;
+                                askOnSpeechDone = null;
+                                if (cb != null) cb.run();
+                            }
+                        }
                     });
                     if (askPendingSpeech != null) { String t = askPendingSpeech; askPendingSpeech = null; askSpeakNow(t); }
                 } else { askTtsFailed = true; askPendingSpeech = null; }
