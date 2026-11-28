@@ -190,7 +190,7 @@ public class MainActivity extends Activity {
         body.addView(section("Developer & Contact Information"));
         body.addView(mainContactBox());
 
-        Button back = btn("Back to Main Screen"); body.addView(back); back.setOnClickListener(v -> showHome());
+        Button back = secondaryBtn("Back to Main Screen"); body.addView(back); back.setOnClickListener(v -> showHome());
     }
 
     // ---------------- Indian Medical Database Screen ----------------
@@ -205,7 +205,7 @@ public class MainActivity extends Activity {
         body.addView(q);
         body.addView(typeAndAskButton(0, q));
 
-        Button mic = btn("🎙 Voice Assistant: ask about a medicine");
+        Button mic = voiceBtn("Voice Assistant: ask about a medicine");
         body.addView(mic);
         mic.setOnClickListener(v -> medicineVoiceStart(0));
 
@@ -231,7 +231,7 @@ public class MainActivity extends Activity {
         Button searchBtn = btn("Search Catalogue"); body.addView(searchBtn); searchBtn.setOnClickListener(v -> load.run());
         medVoiceDb = 0; medVoiceBox = q; medVoiceRun = load;
 
-        Button back = btn("Back to Main Screen"); body.addView(back); back.setOnClickListener(v -> showHome());
+        Button back = secondaryBtn("Back to Main Screen"); body.addView(back); back.setOnClickListener(v -> showHome());
     }
 
     // ---------------- Questions: spoken or typed ----------------
@@ -332,7 +332,8 @@ public class MainActivity extends Activity {
 
     void formQuestion(final List<String> conds) {
         askWarmTts();
-        LinearLayout box = new LinearLayout(this); box.setOrientation(LinearLayout.VERTICAL); box.setPadding(dp(20), dp(8), dp(20), dp(4));
+        LinearLayout box = new LinearLayout(this); box.setOrientation(LinearLayout.VERTICAL); box.setPadding(dp(16), dp(8), dp(16), dp(8));
+        box.setClipToPadding(false); box.setClipChildren(false);
         String label = String.join(" and ", conds);
         TextView lab = tv(MedCondition.capitalize(label), 16); lab.setTypeface(null, 1); box.addView(lab);
         box.addView(tv("Which form would you like?", 15));
@@ -340,10 +341,15 @@ public class MainActivity extends Activity {
                 {"Cream", "cream"}, {"Ointment", "ointment"}, {"Gel", "gel"}, {"All forms", ""}};
         for (int i = 0; i < fs.length; i += 2) {
             LinearLayout row = new LinearLayout(this); row.setOrientation(LinearLayout.HORIZONTAL); row.setWeightSum(2f);
-            for (int j = i; j < i + 2 && j < fs.length; j++) row.addView(formButton(fs[j][0], fs[j][1], conds, 0, "?"), new LinearLayout.LayoutParams(0, -2, 1f));
+            row.setClipToPadding(false); row.setClipChildren(false);
+            for (int j = i; j < i + 2 && j < fs.length; j++) {
+                LinearLayout.LayoutParams glp = new LinearLayout.LayoutParams(0, -2, 1f);
+                glp.setMargins(dp(5), dp(5), dp(5), dp(5));
+                row.addView(formButton(fs[j][0], fs[j][1], conds, 0, "?"), glp);
+            }
             box.addView(row);
         }
-        Button mic = btn("🎙 Say the form"); mic.setLayoutParams(mlp());
+        Button mic = voiceBtn("Say the form");
         mic.setOnClickListener(v -> {
             followConds = conds; followHint = 0; followVoice = true;
             startVoiceInput("Say syrup, tablet or injection");
@@ -557,6 +563,21 @@ public class MainActivity extends Activity {
     }
 
     Button btn(String text) {
+        return styledBtn(text, teal);
+    }
+
+    Button secondaryBtn(String text) {
+        return styledBtn(text, 0xFF334155);
+    }
+
+    Button voiceBtn(String text) {
+        Button b = styledBtn(text, teal);
+        b.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_mic, 0, 0, 0);
+        b.setCompoundDrawablePadding(dp(8));
+        return b;
+    }
+
+    Button styledBtn(String text, int bgColor) {
         Button b = new Button(this);
         b.setText(text);
         b.setTextSize(15);
@@ -564,14 +585,15 @@ public class MainActivity extends Activity {
         b.setTypeface(null, android.graphics.Typeface.BOLD);
         b.setTextColor(Color.WHITE);
         GradientDrawable g = new GradientDrawable();
-        g.setColor(teal);
-        g.setCornerRadius(dp(10));
+        g.setColor(bgColor);
+        g.setCornerRadius(dp(12));
         android.graphics.drawable.RippleDrawable rp = new android.graphics.drawable.RippleDrawable(
-                android.content.res.ColorStateList.valueOf(0x33FFFFFF), g, null);
+                android.content.res.ColorStateList.valueOf(0x40FFFFFF), g, null);
         b.setBackground(rp);
-        b.setElevation(dp(1));
-        b.setMinHeight(dp(isTvDevice() ? 56 : 48));
-        b.setPadding(dp(14), dp(10), dp(14), dp(10));
+        b.setStateListAnimator(null);
+        b.setElevation(dp(5));
+        b.setMinHeight(dp(isTvDevice() ? 56 : 50));
+        b.setPadding(dp(16), dp(10), dp(16), dp(10));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
         lp.setMargins(0, dp(6), 0, dp(6));
         b.setLayoutParams(lp);
@@ -589,7 +611,7 @@ public class MainActivity extends Activity {
         return e;
     }
 
-    LinearLayout.LayoutParams mlp() { LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2); lp.setMargins(dp(12), dp(10), dp(12), 0); return lp; }
+    LinearLayout.LayoutParams mlp() { LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2); lp.setMargins(0, dp(6), 0, dp(6)); return lp; }
 
     void toast(String msg) { Toast.makeText(this, msg, Toast.LENGTH_SHORT).show(); }
 
@@ -644,7 +666,9 @@ public class MainActivity extends Activity {
         title.setPadding(dp(4), dp(8), dp(4), dp(8)); head.addView(title);
         root.addView(head);
         ScrollView sv = new ScrollView(this); sv.setBackgroundColor(getColor(R.color.paper)); sv.setFillViewport(true);
-        body = new LinearLayout(this); body.setOrientation(LinearLayout.VERTICAL); body.setPadding(dp(8), dp(8), dp(8), dp(24)); sv.addView(body);
+        body = new LinearLayout(this); body.setOrientation(LinearLayout.VERTICAL); body.setPadding(dp(14), dp(10), dp(14), dp(24));
+        body.setClipToPadding(false); body.setClipChildren(false);
+        sv.addView(body);
         root.addView(sv, new LinearLayout.LayoutParams(-1, 0, 1));
         
         root.setOnApplyWindowInsetsListener((view, ins) -> {
@@ -1119,7 +1143,7 @@ public class MainActivity extends Activity {
         Button all = btn("All forms (" + hits.size() + " medicines)"); all.setLayoutParams(mlp());
         all.setOnClickListener(v -> pickForm("", ""));
         box.addView(all);
-        Button mic = btn("🎙 Say the form"); mic.setLayoutParams(mlp());
+        Button mic = voiceBtn("Say the form"); mic.setLayoutParams(mlp());
         mic.setOnClickListener(v -> { followHint = 3; followVoice = true; startVoiceInput("Say syrup, tablet or injection for " + term); });
         box.addView(mic);
         ScrollView sv = new ScrollView(this); sv.addView(box);
@@ -1193,7 +1217,7 @@ public class MainActivity extends Activity {
                 new String[]{"Best match", "Price: low to high", "Price: high to low", "Name A to Z"})); body.addView(sort);
         final EditText max = input("Maximum price in ₹ (optional)");
         max.setInputType(android.text.InputType.TYPE_CLASS_NUMBER | android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL); body.addView(max);
-        Button mic = btn("🎙 Voice Assistant: ask about a price"); body.addView(mic); mic.setOnClickListener(v -> medicineVoiceStart(3));
+        Button mic = voiceBtn("Voice Assistant: ask about a price"); body.addView(mic); mic.setOnClickListener(v -> medicineVoiceStart(3));
         final LinearLayout list = new LinearLayout(this); list.setOrientation(LinearLayout.VERTICAL); body.addView(list);
 
         final java.util.concurrent.atomic.AtomicBoolean[] current = {new java.util.concurrent.atomic.AtomicBoolean(true)};
@@ -1244,7 +1268,7 @@ public class MainActivity extends Activity {
         };
         form.setOnItemSelectedListener(refresh); sort.setOnItemSelectedListener(refresh);
         medVoiceDb = 3; priceBox = q; priceRun = run;
-        Button back = btn("Back to Main Screen"); body.addView(back); back.setOnClickListener(v -> showHome());
+        Button back = secondaryBtn("Back to Main Screen"); body.addView(back); back.setOnClickListener(v -> showHome());
     }
 
     void showPriceResults(LinearLayout list, List<PriceItem> res, String query) {
