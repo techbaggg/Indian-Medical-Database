@@ -1,0 +1,19 @@
+version: 2
+updates:
+  # Keeps actions/checkout, setup-java, setup-gradle, and upload-artifact updated
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+
+  # Keeps root Gradle plugin (Android Gradle Plugin) updated
+  - package-ecosystem: "gradle"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+
+  # Keeps your Android Gradle libraries in app/build.gradle updated
+  - package-ecosystem: "gradle"
+    directory: "/app"
+    schedule:
+      interval: "weekly"

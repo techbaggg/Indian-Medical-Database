@@ -2,16 +2,23 @@ package com.drgenz;
 
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
+import android.os.Build;
 import android.speech.RecognizerIntent;
 import android.speech.tts.TextToSpeech;
 
 import java.text.Normalizer;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * English Voice Assistant & TTS speech helper for Indian Medical Database.
@@ -23,6 +30,36 @@ import java.util.Map;
 public final class VoiceHelper {
 
     public static final String DEFAULT_LOCALE = "en-IN";
+    private static final String PREFS_USAGE = "med_voice_usage";
+    private static final int SEEDED_BASE_WEIGHT = 10;
+    private static final int MAX_BIASING_WORDS = 100;
+    private static final int MAX_STORED_USAGE_ENTRIES = 400;
+
+    // Pre-seeded Day-1 Indian market leaders (generics + top brands) for Google Voice biasing (API 33+)
+    private static final List<String> SEEDED_INDIAN_MEDS = Collections.unmodifiableList(Arrays.asList(
+            // Fever & Pain
+            "Paracetamol", "Dolo 650", "Dolo", "Calpol", "Crocin",
+            "Aceclofenac", "Zerodol", "Diclofenac", "Voveran",
+            "Ibuprofen", "Combiflam", "Brufen",
+            // Antibiotics
+            "Amoxycillin", "Amoxicillin", "Augmentin", "Clavam", "Moxikind-CV",
+            "Azithromycin", "Azithral", "Cefixime", "Taxim-O", "Zifi",
+            "Ciprofloxacin", "Ciplox",
+            // Acidity & Gastro
+            "Pantoprazole", "Pan 40", "Pan-D", "Pantocid",
+            "Rabeprazole", "Razo", "Omeprazole", "Omez",
+            "Domperidone", "Domstal", "Ondansetron", "Loperamide", "Dicyclomine",
+            // Diabetes & Thyroid
+            "Metformin", "Glycomet", "Obimet", "Glimepiride", "Amaryl",
+            "Sitagliptin", "Janumet", "Levothyroxine", "Thyronorm",
+            // Cardiac & Cholesterol
+            "Atorvastatin", "Atorva", "Tonact", "Rosuvastatin", "Rosuvas",
+            "Telmisartan", "Telma", "Amlodipine", "Amlodac", "Aspirin", "Ecosprin",
+            // Allergy, Respiratory & Supplements
+            "Cetirizine", "Cetzine", "Levocetirizine", "Xyzal",
+            "Montelukast", "Montair", "Salbutamol", "Asthalin",
+            "Shelcal", "Becosules", "Supradyn", "Zincovit"
+    ));
 
     // Maps spoken symptoms & US/EU salt spellings -> Indian DB canonical terms
     private static final Map<String, String> ENGLISH_SYNONYM_MAP = new HashMap<>(128);
@@ -99,18 +136,119 @@ public final class VoiceHelper {
     }
 
     /**
-     * Builds standard English voice search intent.
+     * Records a medicine lookup/view so frequently used medicines rank higher in voice biasing.
      */
-    public static Intent buildEnglishVoiceIntent(String prompt) {
+    public static void recordUsage(Context context, String medName) {
+        if (context == null || medName == null) return;
+        String clean = medName.trim();
+        if (clean.length() < 3) return;
+        if (clean.length() > 48) clean = clean.substring(0, 48).trim();
+        try {
+            SharedPreferences sp = context.getApplicationContext()
+                    .getSharedPreferences(PREFS_USAGE, Context.MODE_PRIVATE);
+            Map<String, ?> all = sp.getAll();
+            int cur = 0;
+            Object existing = all.get(clean);
+            if (existing instanceof Integer) cur = (Integer) existing;
+            SharedPreferences.Editor ed = sp.edit();
+            if (all.size() >= MAX_STORED_USAGE_ENTRIES && !all.containsKey(clean)) {
+                // Prune single-use entries to keep preferences compact
+                for (Map.Entry<String, ?> e : all.entrySet()) {
+                    if (e.getValue() instanceof Integer && ((Integer) e.getValue()) <= 1) {
+                        ed.remove(e.getKey());
+                    }
+                }
+            }
+            ed.putInt(clean, cur + 1).apply();
+        } catch (Throwable ignored) { }
+    }
+
+    /**
+     * Returns up to {@code limit} top medicine names combining Day-1 seeded Indian market leaders
+     * with dynamic clinic/user usage counts.
+     */
+    public static ArrayList<String> getTopBiasingWords(Context context, int limit) {
+        int cap = Math.max(1, Math.min(limit, MAX_BIASING_WORDS));
+        Map<String, Integer> scores = new HashMap<>(SEEDED_INDIAN_MEDS.size() * 2);
+        for (String s : SEEDED_INDIAN_MEDS) {
+            scores.put(s, SEEDED_BASE_WEIGHT);
+        }
+        if (context != null) {
+            try {
+                SharedPreferences sp = context.getApplicationContext()
+                        .getSharedPreferences(PREFS_USAGE, Context.MODE_PRIVATE);
+                for (Map.Entry<String, ?> e : sp.getAll().entrySet()) {
+                    if (e.getValue() instanceof Integer) {
+                        String key = e.getKey();
+                        int val = (Integer) e.getValue();
+                        Integer base = scores.get(key);
+                        scores.put(key, (base == null ? 0 : base) + val);
+                    }
+                }
+            } catch (Throwable ignored) { }
+        }
+        List<Map.Entry<String, Integer>> ranked = new ArrayList<>(scores.entrySet());
+        ranked.sort((a, b) -> {
+            int cmp = Integer.compare(b.getValue(), a.getValue());
+            return cmp != 0 ? cmp : a.getKey().compareToIgnoreCase(b.getKey());
+        });
+        ArrayList<String> out = new ArrayList<>(Math.min(cap, ranked.size()));
+        for (int i = 0; i < ranked.size() && out.size() < cap; i++) {
+            out.add(ranked.get(i).getKey());
+        }
+        return out;
+    }
+
+    /**
+     * Builds standard English voice search intent with Indian medicine biasing (API 33+).
+     */
+    public static Intent buildEnglishVoiceIntent(Context context, String prompt) {
         Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
         intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL,
                 RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
         intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, DEFAULT_LOCALE);
         intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, DEFAULT_LOCALE);
-        intent.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3);
+        intent.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5);
         intent.putExtra(RecognizerIntent.EXTRA_PROMPT,
                 prompt == null ? "Ask about a medicine" : prompt);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            ArrayList<String> biasing = getTopBiasingWords(context, MAX_BIASING_WORDS);
+            if (!biasing.isEmpty()) {
+                intent.putStringArrayListExtra(RecognizerIntent.EXTRA_BIASING_STRINGS, biasing);
+            }
+        }
         return intent;
+    }
+
+    /**
+     * Builds standard English voice search intent.
+     */
+    public static Intent buildEnglishVoiceIntent(String prompt) {
+        return buildEnglishVoiceIntent(null, prompt);
+    }
+
+    /**
+     * Normalizes all spoken candidates into unique, clean English database search tokens,
+     * preserving priority order (synonym matches first, then remaining cleaned hypotheses).
+     */
+    public static List<String> normalizeSpokenCandidatesForDb(List<String> candidates) {
+        if (candidates == null || candidates.isEmpty()) return Collections.emptyList();
+        Set<String> ordered = new LinkedHashSet<>();
+        for (String c : candidates) {
+            if (c != null && !c.trim().isEmpty()) {
+                String mapped = mapAndClean(c);
+                if (!mapped.isEmpty() && ENGLISH_SYNONYM_MAP.containsKey(mapped)) {
+                    ordered.add(mapped);
+                }
+            }
+        }
+        for (String c : candidates) {
+            if (c != null && !c.trim().isEmpty()) {
+                String mapped = mapAndClean(c);
+                if (!mapped.isEmpty()) ordered.add(mapped);
+            }
+        }
+        return new ArrayList<>(ordered);
     }
 
     /**
@@ -197,7 +335,7 @@ public final class VoiceHelper {
                     tts.setLanguage(Locale.US);
                 }
             }
-            tts.setSpeechRate(0.95f);
+            tts.setSpeechRate(0.84f);
         } catch (Throwable ignored) {}
     }
 
