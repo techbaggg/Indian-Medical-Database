@@ -1,8 +1,8 @@
 {
-  "latestVersionCode": 52,
+  "latestVersionCode": 53,
   "minRequiredVersionCode": 40,
-  "versionName": "1.8.31",
-  "updateMessage": "A new version of Indian Medical Database is available with Google Voice biasing, improved UI and buttons, 5-result paging, and clearer speech rate.",
+  "versionName": "1.8.32",
+  "updateMessage": "A new version of Indian Medical Database is available with a quick home-screen search bar, interactive instruction video guide, and raised UI buttons.",
   "playStoreUrl": "https://play.google.com/store/apps/details?id=com.drgenz.meddb",
   "websiteUrl": "https://drgenz.info"
 }

@@ -92,6 +92,9 @@ public class MainActivity extends Activity {
 
         body.addView(brandBox);
 
+        // Quick Horizontal Search Bar above all buttons
+        body.addView(mainSearchBar());
+
         // Two Primary Navigation Tiles: Indian Medical Database & Indian Medicine Prices
         int h = dp(isPhone() ? 120 : 138);
         LinearLayout row1 = new LinearLayout(this); row1.setOrientation(LinearLayout.HORIZONTAL); row1.setWeightSum(2f);
@@ -101,9 +104,11 @@ public class MainActivity extends Activity {
         lpRow1.setMargins(0, 0, 0, dp(10));
         body.addView(row1, lpRow1);
 
-        // Help & About Combined Tile
-        LinearLayout row2 = new LinearLayout(this); row2.setOrientation(LinearLayout.HORIZONTAL);
-        row2.addView(menuTile("ℹ️", "Help & About", 0xFF00838F, 0xFFFFFFFF, v -> helpAndAboutScreen()), new LinearLayout.LayoutParams(-1, dp(isPhone() ? 84 : 96)));
+        // Help & About + Instruction Video Tiles
+        int h2 = dp(isPhone() ? 88 : 100);
+        LinearLayout row2 = new LinearLayout(this); row2.setOrientation(LinearLayout.HORIZONTAL); row2.setWeightSum(2f);
+        row2.addView(menuTile("ℹ️", "Help & About", 0xFF00838F, 0xFFFFFFFF, v -> helpAndAboutScreen()), new LinearLayout.LayoutParams(0, h2, 1f));
+        row2.addView(menuTile("🎬", "Instruction Video", 0xFF1E3A8A, 0xFFFFFFFF, v -> instructionVideoScreen()), new LinearLayout.LayoutParams(0, h2, 1f));
         LinearLayout.LayoutParams lpRow2 = new LinearLayout.LayoutParams(-1, -2);
         lpRow2.setMargins(0, 0, 0, dp(10));
         body.addView(row2, lpRow2);
@@ -193,8 +198,80 @@ public class MainActivity extends Activity {
         Button back = secondaryBtn("Back to Main Screen"); body.addView(back); back.setOnClickListener(v -> showHome());
     }
 
+    // ---------------- Main Screen Search Bar & Instruction Video ----------------
+    View mainSearchBar() {
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.HORIZONTAL);
+        card.setGravity(Gravity.CENTER_VERTICAL);
+        card.setPadding(dp(14), dp(8), dp(8), dp(8));
+        card.setMinimumHeight(dp(isTvDevice() ? 60 : 52));
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(Color.WHITE);
+        bg.setCornerRadius(dp(14));
+        bg.setStroke(dp(1), 0xFFCBD5E1);
+        android.graphics.drawable.RippleDrawable rp = new android.graphics.drawable.RippleDrawable(
+                android.content.res.ColorStateList.valueOf(0x18087F8C), bg, null);
+        card.setBackground(rp);
+        card.setElevation(dp(5));
+        card.setClickable(true);
+        card.setFocusable(true);
+        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(-1, -2);
+        clp.setMargins(dp(4), dp(6), dp(4), dp(14));
+        card.setLayoutParams(clp);
+
+        ImageView searchIcon = new ImageView(this);
+        searchIcon.setImageResource(R.drawable.ic_search);
+        searchIcon.setContentDescription("Search");
+        LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(dp(22), dp(22));
+        ilp.setMarginEnd(dp(10));
+        card.addView(searchIcon, ilp);
+
+        TextView hint = tv("Search medicine, brand, or illness...", 14);
+        hint.setTextColor(0xFF64748B);
+        hint.setSingleLine(true);
+        hint.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        hint.setPadding(0, 0, dp(8), 0);
+        card.addView(hint, new LinearLayout.LayoutParams(0, -2, 1f));
+
+        ImageButton micBtn = new ImageButton(this);
+        micBtn.setImageResource(R.drawable.ic_mic);
+        micBtn.setColorFilter(teal);
+        micBtn.setContentDescription("Voice search");
+        android.util.TypedValue tvAttr = new android.util.TypedValue();
+        getTheme().resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, tvAttr, true);
+        micBtn.setBackgroundResource(tvAttr.resourceId);
+        micBtn.setPadding(dp(8), dp(8), dp(8), dp(8));
+        micBtn.setOnClickListener(v -> indianDatabaseSearch(false, true));
+        card.addView(micBtn, new LinearLayout.LayoutParams(dp(40), dp(40)));
+
+        card.setOnClickListener(v -> indianDatabaseSearch(true, false));
+        return card;
+    }
+
+    void instructionVideoScreen() {
+        shell("Instruction Video");
+        body.addView(tv("Interactive step-by-step guide to searching medicines, illnesses, prices, and using the Voice Assistant.", 14));
+        android.webkit.WebView wv = new android.webkit.WebView(this);
+        android.webkit.WebSettings ws = wv.getSettings();
+        ws.setJavaScriptEnabled(true);
+        ws.setAllowFileAccess(true);
+        wv.setBackgroundColor(Color.TRANSPARENT);
+        wv.loadUrl("file:///android_asset/app_guide.html");
+        LinearLayout.LayoutParams wlp = new LinearLayout.LayoutParams(-1, dp(isPhone() ? 450 : 520));
+        wlp.setMargins(0, dp(8), 0, dp(10));
+        body.addView(wv, wlp);
+
+        Button back = secondaryBtn("Back to Main Screen");
+        back.setOnClickListener(v -> showHome());
+        body.addView(back);
+    }
+
     // ---------------- Indian Medical Database Screen ----------------
     void indianDatabaseSearch() {
+        indianDatabaseSearch(false, false);
+    }
+
+    void indianDatabaseSearch(boolean autoFocus, boolean startVoice) {
         shell("Indian Medical Database");
         body.addView(tv("Indian Medical Database - Complete offline clinical catalogue.", 15));
         body.addView(medDisclaimerView());
@@ -232,6 +309,17 @@ public class MainActivity extends Activity {
         medVoiceDb = 0; medVoiceBox = q; medVoiceRun = load;
 
         Button back = secondaryBtn("Back to Main Screen"); body.addView(back); back.setOnClickListener(v -> showHome());
+
+        if (startVoice) {
+            q.post(() -> medicineVoiceStart(0));
+        } else if (autoFocus) {
+            q.requestFocus();
+            q.post(() -> {
+                android.view.inputmethod.InputMethodManager imm =
+                        (android.view.inputmethod.InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+                if (imm != null) imm.showSoftInput(q, android.view.inputmethod.InputMethodManager.SHOW_IMPLICIT);
+            });
+        }
     }
 
     // ---------------- Questions: spoken or typed ----------------

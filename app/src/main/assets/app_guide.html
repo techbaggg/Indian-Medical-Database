@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Indian Medical Database - Video Guide</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: #F4F7FA; color: #17324D; padding: 12px; display: flex; flex-direction: column; align-items: center; }
+  .player { width: 100%; max-width: 420px; background: #FFFFFF; border-radius: 16px; border: 1px solid #CBD5E1; box-shadow: 0 6px 18px rgba(18,58,99,0.12); overflow: hidden; }
+  .stage-header { background: #123A63; color: #FFFFFF; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; }
+  .stage-header h2 { font-size: 15px; font-weight: 700; }
+  .badge { background: #087F8C; padding: 3px 9px; border-radius: 99px; font-size: 11px; font-weight: 700; }
+  .screen { background: #F8FAFC; padding: 16px; min-height: 310px; display: flex; flex-direction: column; justify-content: space-between; position: relative; }
+  .phone-bar { background: #FFFFFF; border: 1.5px solid #087F8C; border-radius: 12px; padding: 10px 12px; display: flex; align-items: center; gap: 8px; box-shadow: 0 3px 8px rgba(8,127,140,0.12); }
+  .typing { font-size: 14px; font-weight: 600; color: #0F172A; min-height: 20px; border-right: 2px solid #087F8C; padding-right: 4px; animation: blink 0.8s infinite; }
+  @keyframes blink { 50% { border-color: transparent; } }
+  .card { background: #FFFFFF; border: 1px solid #DCE5EF; border-radius: 12px; padding: 12px; margin-top: 10px; box-shadow: 0 2px 6px rgba(15,23,42,0.06); opacity: 0; transform: translateY(8px); transition: all 0.4s ease; }
+  .card.show { opacity: 1; transform: translateY(0); }
+  .card-title { font-size: 15px; font-weight: 700; color: #123A63; }
+  .card-sub { font-size: 12px; color: #047857; font-weight: 600; margin-top: 4px; }
+  .card-meta { font-size: 12px; color: #475569; margin-top: 4px; line-height: 1.4; }
+  .pill-row { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+  .pill { font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 8px; background: #E0F2FE; color: #0369A1; border: 1px solid #BAE6FD; }
+  .pill.green { background: #DCFCE7; color: #166534; border-color: #BBF7D0; }
+  .mic-pulse { width: 56px; height: 56px; border-radius: 50%; background: #087F8C; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 24px; margin: 12px auto; box-shadow: 0 0 0 0 rgba(8,127,140,0.45); animation: pulse 1.5s infinite; }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(8,127,140,0.45); } 70% { box-shadow: 0 0 0 16px rgba(8,127,140,0); } 100% { box-shadow: 0 0 0 0 rgba(8,127,140,0); } }
+  .caption { background: #EFF6FF; border-left: 4px solid #087F8C; padding: 10px 12px; border-radius: 8px; font-size: 13px; color: #1E293B; line-height: 1.45; margin-top: 12px; }
+  .progress-wrap { height: 4px; background: #E2E8F0; width: 100%; }
+  .progress-bar { height: 100%; background: #087F8C; width: 0%; transition: width 0.3s linear; }
+  .controls { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: #FFFFFF; border-top: 1px solid #E2E8F0; gap: 8px; }
+  button { background: #087F8C; color: #FFFFFF; border: none; border-radius: 8px; padding: 8px 14px; font-size: 13px; font-weight: 700; cursor: pointer; }
+  button.sec { background: #334155; }
+  .dots { display: flex; gap: 6px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #CBD5E1; }
+  .dot.active { background: #087F8C; width: 18px; border-radius: 4px; }
+</style>
+</head>
+<body>
+<div class="player">
+  <div class="stage-header">
+    <h2 id="stepTitle">1. Search Any Medicine</h2>
+    <span class="badge" id="stepCount">1 / 4</span>
+  </div>
+  <div class="progress-wrap"><div class="progress-bar" id="prog"></div></div>
+  <div class="screen" id="screen"></div>
+  <div class="controls">
+    <button class="sec" onclick="prevStep()">◀ Prev</button>
+    <div class="dots" id="dots"></div>
+    <button id="playBtn" onclick="togglePlay()">⏸ Pause</button>
+    <button onclick="nextStep()">Next ▶</button>
+  </div>
+</div>
+
+<script>
+const steps = [
+  {
+    title: "1. Quick Search from Home",
+    render: () => `
+      <div>
+        <div class="phone-bar"><span>🔍</span><span class="typing" id="tw"></span></div>
+        <div class="card" id="c1">
+          <div class="card-title">Dolo 650 Tablet</div>
+          <div class="card-sub">Used for: Pain relief, Treatment of Fever</div>
+          <div class="card-meta">Composition: Paracetamol (650mg) · ₹30.74</div>
+          <div class="pill-row"><span class="pill">👁 Details</span><span class="pill green">💸 Cheaper</span></div>
+        </div>
+      </div>
+      <div class="caption">Tap the search bar at the top of the main screen, type at least 3 letters (brand or salt), and tap <b>Type and Ask</b> or <b>Search Catalogue</b>.</div>`
+    ,
+    text: "Dolo 650"
+  },
+  {
+    title: "2. Search by Illness",
+    render: () => `
+      <div>
+        <div class="phone-bar"><span>🔍</span><span class="typing" id="tw"></span></div>
+        <div class="card" id="c1">
+          <div class="card-title">Medicines for Fever</div>
+          <div class="card-meta">Choose dosage form:</div>
+          <div class="pill-row">
+            <span class="pill">Tablet / Capsule</span>
+            <span class="pill">Syrup</span>
+            <span class="pill">Injection</span>
+            <span class="pill">Drops</span>
+          </div>
+        </div>
+      </div>
+      <div class="caption">Ask naturally by symptom or illness—such as <b>"Medicines for fever"</b> or <b>"I have cough and cold"</b>—then pick your preferred dosage form.</div>`,
+    text: "Medicines for fever"
+  },
+  {
+    title: "3. Compare Prices & Cheaper Options",
+    render: () => `
+      <div>
+        <div class="phone-bar"><span>💰</span><span class="typing" id="tw"></span></div>
+        <div class="card" id="c1">
+          <div class="card-title">Cheaper options (Same Salt)</div>
+          <div class="card-sub">Paracetamol 650mg · ₹12.50 (Save 59%)</div>
+          <div class="card-meta">Tap <b>💸 Cheaper</b> on any medicine row to find lower-cost brands with identical chemical composition.</div>
+        </div>
+      </div>
+      <div class="caption">Use <b>Indian Medicine Prices</b> to filter by form, sort by lowest price, or find cheaper generic/brand alternatives.</div>`,
+    text: "Cheapest paracetamol 650"
+  },
+  {
+    title: "4. Voice Assistant",
+    render: () => `
+      <div>
+        <div class="mic-pulse">🎙</div>
+        <div class="card show">
+          <div class="card-title">"Tell me about metformin"</div>
+          <div class="card-sub">🔊 Speaking clearly at comfortable speed…</div>
+          <div class="card-meta">Displays uses, chemical composition, side effects, and MRP—and reads them aloud automatically.</div>
+        </div>
+      </div>
+      <div class="caption">Tap the <b>mic icon</b> on the search bar or inside any screen to ask by voice. If a search takes time, the assistant will ask you to wait.</div>`,
+    text: ""
+  }
+];
+
+let idx = 0, playing = true, timer = null, twTimer = null;
+
+function renderDots() {
+  const d = document.getElementById("dots");
+  d.innerHTML = steps.map((_, i) => `<div class="dot ${i === idx ? 'active' : ''}"></div>`).join("");
+}
+
+function showStep(i) {
+  idx = (i + steps.length) % steps.length;
+  const s = steps[idx];
+  document.getElementById("stepTitle").textContent = s.title;
+  document.getElementById("stepCount").textContent = `${idx + 1} / ${steps.length}`;
+  document.getElementById("screen").innerHTML = s.render();
+  document.getElementById("prog").style.width = `${((idx + 1) / steps.length) * 100}%`;
+  renderDots();
+  clearInterval(twTimer);
+  const tw = document.getElementById("tw");
+  const c1 = document.getElementById("c1");
+  if (tw && s.text) {
+    let k = 0;
+    twTimer = setInterval(() => {
+      tw.textContent = s.text.slice(0, ++k);
+      if (k >= s.text.length) {
+        clearInterval(twTimer);
+        if (c1) setTimeout(() => c1.classList.add("show"), 200);
+      }
+    }, 65);
+  } else if (c1) {
+    setTimeout(() => c1.classList.add("show"), 150);
+  }
+}
+
+function startAuto() {
+  clearInterval(timer);
+  if (playing) timer = setInterval(() => showStep(idx + 1), 5000);
+}
+
+function nextStep() { showStep(idx + 1); startAuto(); }
+function prevStep() { showStep(idx - 1); startAuto(); }
+function togglePlay() {
+  playing = !playing;
+  document.getElementById("playBtn").textContent = playing ? "⏸ Pause" : "▶ Play";
+  startAuto();
+}
+
+showStep(0);
+startAuto();
+</script>
+</body>
+</html>
