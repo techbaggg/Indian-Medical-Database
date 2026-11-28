@@ -1,8 +1,8 @@
 {
-  "latestVersionCode": 56,
+  "latestVersionCode": 57,
   "minRequiredVersionCode": 40,
-  "versionName": "1.8.35",
-  "updateMessage": "A new version of Indian Medical Database is available with 3-tab clinical cards (Overview, Safety & Special Populations, Pharmacology & SNOMED Codes).",
+  "versionName": "1.8.36",
+  "updateMessage": "A new version of Indian Medical Database is available with FDA-approved indications fallback when Indian use tags are missing.",
   "playStoreUrl": "https://play.google.com/store/apps/details?id=com.drgenz.meddb",
   "websiteUrl": "https://drgenz.info"
 }

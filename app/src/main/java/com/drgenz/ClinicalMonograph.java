@@ -70,13 +70,14 @@ public final class ClinicalMonograph {
         public final String mechanism;
         public final String monitoring;
         public final String sideEffects;
+        public final String fdaIndications;
         public final String snomedVtmid;
         public final String standardRoutes;
         public final String standardForms;
 
         public Entry(String key, String dosage, String warnings, String pregnancy, String nursingMothers,
                      String pediatricUse, String geriatricUse, String interactions, String overdosage,
-                     String mechanism, String monitoring, String sideEffects,
+                     String mechanism, String monitoring, String sideEffects, String fdaIndications,
                      String snomedVtmid, String standardRoutes, String standardForms) {
             this.key = key;
             this.dosage = dosage;
@@ -90,6 +91,7 @@ public final class ClinicalMonograph {
             this.mechanism = mechanism;
             this.monitoring = monitoring;
             this.sideEffects = sideEffects;
+            this.fdaIndications = fdaIndications;
             this.snomedVtmid = snomedVtmid;
             this.standardRoutes = standardRoutes;
             this.standardForms = standardForms;
@@ -119,8 +121,8 @@ public final class ClinicalMonograph {
                             map.put(k, new Entry(
                                     k, col(p, 1), col(p, 2), col(p, 3), col(p, 4),
                                     col(p, 5), col(p, 6), col(p, 7), col(p, 8),
-                                    col(p, 9), col(p, 10), col(p, 11),
-                                    col(p, 12), col(p, 13), col(p, 14)
+                                    col(p, 9), col(p, 10), col(p, 11), col(p, 12),
+                                    col(p, 13), col(p, 14), col(p, 15)
                             ));
                         }
                     }

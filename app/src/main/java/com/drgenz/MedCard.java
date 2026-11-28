@@ -133,10 +133,22 @@ public final class MedCard {
         if (!uses.isEmpty()) {
             scr.append("\nUsed for: ").append(join(uses)).append("\n");
             say.append(sentence("It is used for " + MedSpeech.list(speakAll(uses, true))));
-        } else if (rec == null) {
-            scr.append("\nUsed for: not listed in the medicine catalogue for this exact brand.\n");
         } else {
-            scr.append("\nUsed for: not listed in the catalogue.\n");
+            String fdaInd = "";
+            String fdaIndKey = "";
+            if (monographs != null) {
+                for (ClinicalMonograph.Entry m : monographs) {
+                    if (!m.fdaIndications.isEmpty()) { fdaInd = m.fdaIndications; fdaIndKey = tidyName(m.key); break; }
+                }
+            }
+            if (!fdaInd.isEmpty()) {
+                scr.append("\nIndications (FDA Reference for ").append(fdaIndKey).append("): ").append(fdaInd).append("\n");
+                say.append(sentence("FDA approved indications reference for " + MedSpeech.speakable(fdaIndKey) + " are shown on screen"));
+            } else if (rec == null) {
+                scr.append("\nUsed for: not listed in the medicine catalogue for this exact brand.\n");
+            } else {
+                scr.append("\nUsed for: not listed in the catalogue.\n");
+            }
         }
 
         // ---- 2. chemical composition
