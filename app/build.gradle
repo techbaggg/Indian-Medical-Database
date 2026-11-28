@@ -26,8 +26,8 @@ android {
         applicationId = 'com.drgenz.meddb'
         minSdk = 26
         targetSdk = 36
-        versionCode = 61
-        versionName = '1.8.40'
+        versionCode = 62
+        versionName = '1.8.41'
     }
 
     buildFeatures {

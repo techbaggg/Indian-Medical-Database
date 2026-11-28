@@ -63,6 +63,66 @@ public final class AppUpdateHelper {
 
     private AppUpdateHelper() {}
 
+    public static void openPlayStoreListing(Activity activity) {
+        if (activity == null) return;
+        String pkg = activity.getPackageName();
+        try {
+            activity.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + pkg)));
+        } catch (ActivityNotFoundException e) {
+            try {
+                activity.startActivity(new Intent(Intent.ACTION_VIEW,
+                        Uri.parse("https://play.google.com/store/apps/details?id=" + pkg)));
+            } catch (Throwable ignored) { }
+        }
+    }
+
+    /**
+     * Checks Play In-App Updates and remote version.json without forcing a dialog;
+     * invokes {@code onUpdateAvailable} on the UI thread if a newer version is detected.
+     */
+    public static void checkAvailabilityForBanner(final Activity activity, final java.util.function.Consumer<Runnable> onUpdateAvailable) {
+        if (activity == null || activity.isFinishing() || activity.isDestroyed() || onUpdateAvailable == null) return;
+        try {
+            final AppUpdateManager mgr = AppUpdateManagerFactory.create(activity);
+            mgr.getAppUpdateInfo().addOnSuccessListener(info -> {
+                if (activity.isFinishing() || activity.isDestroyed()) return;
+                if (info.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE) {
+                    onUpdateAvailable.accept(() -> {
+                        try {
+                            mgr.startUpdateFlowForResult(
+                                    info,
+                                    activity,
+                                    AppUpdateOptions.newBuilder(AppUpdateType.IMMEDIATE).build(),
+                                    REQ_CODE_APP_UPDATE
+                            );
+                        } catch (Exception e) {
+                            openPlayStoreListing(activity);
+                        }
+                    });
+                    return;
+                }
+                checkRemoteAvailabilityForBanner(activity, onUpdateAvailable);
+            }).addOnFailureListener(e -> checkRemoteAvailabilityForBanner(activity, onUpdateAvailable));
+        } catch (Throwable t) {
+            checkRemoteAvailabilityForBanner(activity, onUpdateAvailable);
+        }
+    }
+
+    private static void checkRemoteAvailabilityForBanner(final Activity activity, final java.util.function.Consumer<Runnable> onUpdateAvailable) {
+        new Thread(() -> {
+            final VersionConfig cfg = fetchVersionConfig(REMOTE_VERSION_URL);
+            if (cfg == null) return;
+            int cur = BuildConfig.VERSION_CODE;
+            if (shouldForceUpdate(cur, cfg) || shouldSuggestUpdate(cur, cfg)) {
+                activity.runOnUiThread(() -> {
+                    if (!activity.isFinishing() && !activity.isDestroyed()) {
+                        onUpdateAvailable.accept(() -> openPlayStoreListing(activity));
+                    }
+                });
+            }
+        }).start();
+    }
+
     /**
      * Checks for updates. First attempts Google Play's In-App Updates API.
      * If unavailable, fails, or running on non-GMS devices, seamlessly falls back to remote JSON check.

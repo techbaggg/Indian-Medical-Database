@@ -49,9 +49,19 @@ public class MainActivity extends Activity {
         }
     }
 
+    Button btnUpdateApp;
+
     @Override protected void onResume() {
         super.onResume();
         AppUpdateHelper.onResume(this);
+        if (btnUpdateApp != null && screenKind == 0) {
+            AppUpdateHelper.checkAvailabilityForBanner(this, launchUpdate -> {
+                if (btnUpdateApp != null) {
+                    btnUpdateApp.setVisibility(View.VISIBLE);
+                    btnUpdateApp.setOnClickListener(v -> launchUpdate.run());
+                }
+            });
+        }
     }
 
     // ---------------- Main Screen ----------------
@@ -95,6 +105,16 @@ public class MainActivity extends Activity {
 
         // Quick Horizontal Search Bar above all buttons
         body.addView(mainSearchBar());
+
+        // Smart Update Available button (hidden until a newer version is detected)
+        btnUpdateApp = styledBtn("Update Available — Tap to Upgrade", 0xFFD97706);
+        btnUpdateApp.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_system_update, 0, 0, 0);
+        btnUpdateApp.setCompoundDrawablePadding(dp(8));
+        btnUpdateApp.setVisibility(View.GONE);
+        LinearLayout.LayoutParams ulp = new LinearLayout.LayoutParams(-1, -2);
+        ulp.setMargins(0, 0, 0, dp(10));
+        btnUpdateApp.setLayoutParams(ulp);
+        body.addView(btnUpdateApp);
 
         // Two Primary Navigation Tiles: Indian Medical Database & Indian Medicine Prices
         int h = dp(isPhone() ? 120 : 138);
@@ -178,6 +198,11 @@ public class MainActivity extends Activity {
         shell("Help & About");
         body.addView(section("About Indian Medical Database"));
         body.addView(tv("Version " + BuildConfig.VERSION_NAME + " (Build " + BuildConfig.VERSION_CODE + ")", 13));
+        Button checkUpdateBtn = styledBtn("Check for Updates (Google Play)", 0xFFD97706);
+        checkUpdateBtn.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_system_update, 0, 0, 0);
+        checkUpdateBtn.setCompoundDrawablePadding(dp(8));
+        checkUpdateBtn.setOnClickListener(v -> AppUpdateHelper.openPlayStoreListing(this));
+        body.addView(checkUpdateBtn);
         body.addView(tv("Indian Medical Database is an offline medical reference and educational tool providing comprehensive details on Indian medicines, chemical compositions, therapeutic classes, therapeutic indications, side-effects, and retail prices in Indian Rupees (₹).", 14));
 
         body.addView(section("How to Search"));
