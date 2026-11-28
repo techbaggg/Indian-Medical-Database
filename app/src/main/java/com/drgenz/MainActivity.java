@@ -289,6 +289,7 @@ public class MainActivity extends Activity {
         final LinearLayout list = new LinearLayout(this);
         list.setOrientation(LinearLayout.VERTICAL);
         body.addView(list);
+        medList = list;
 
         final Runnable load = () -> {
             list.removeAllViews();
@@ -504,15 +505,49 @@ public class MainActivity extends Activity {
     }
 
     void showMedicineList(List<String> conds, String form, List<String[]> cands, Map<String, List<PriceItem>> prices, Map<String, String[]> sides) {
+        String what = String.join(" and ", conds);
+        String heading = "Medicines for " + what + (form.isEmpty() ? "" : " (" + form + ")");
+        if (medList != null) {
+            medList.removeAllViews();
+            medList.addView(tv(heading + " · Showing " + cands.size() + " matches (5 at a time).", 13));
+            List<java.util.function.Supplier<View>> rows = new ArrayList<>();
+            for (final String[] c : cands) {
+                final String nm = c[0];
+                final String grp = c.length > 1 ? c[1] : "";
+                final PriceItem pi = prices == null ? null : MedList.pick(prices.get(PriceLogic.norm(nm)));
+                final String line1 = pi != null ? PriceLogic.listLine(pi) : (grp.isEmpty() ? "" : "Category: " + grp);
+                final String line2 = pi != null && !pi.maker.isEmpty() ? "Manufacturer: " + pi.maker : "";
+                final View.OnClickListener open = v -> {
+                    if (pi != null) openCard(pi.name, null, pi);
+                    else openCard(nm, null, null);
+                };
+                if (pi != null) {
+                    rows.add(() -> compactRow(nm, line1, line2, open,
+                            miniAction("👁", "Details", open),
+                            miniAction("💸", "Cheaper", v -> priceCheaperAsync(pi))));
+                } else {
+                    rows.add(() -> compactRow(nm, line1, line2, open, miniAction("👁", "Details", open)));
+                }
+            }
+            addRowsPaged(medList, rows);
+            StringBuilder say = new StringBuilder("Found " + cands.size() + " medicines for " + what + ". Top options include ");
+            for (int i = 0; i < Math.min(2, cands.size()); i++) {
+                if (i > 0) say.append(" and ");
+                say.append(MedSpeech.speakable(cands.get(i)[0]));
+                PriceItem pi = prices == null ? null : MedList.pick(prices.get(PriceLogic.norm(cands.get(i)[0])));
+                if (pi != null) say.append(" at ").append(PriceLogic.speakRupees(pi.mrp));
+            }
+            say.append(". Tap Details on any card. ").append(MedCondition.ADVICE);
+            askSay(say.toString());
+            return;
+        }
         boolean priced = MedList.anyPriced(cands, prices);
         List<String[]> entries = MedList.entries(cands, prices, sides);
         String footer = "To see uses, chemical composition, side effects and price of one medicine, type or say its name.\n\n"
                 + MED_DISCLAIMER + (priced ? " " + PriceLogic.PRICE_DISCLAIMER : "");
         List<String[]> pages = MedPages.pages(entries, 0, 5, 10, footer, MedCondition.SAFETY_SPOKEN + " " + MedCondition.ADVICE);
-        String what = String.join(" and ", conds);
-        String title = "Medicines for " + what + (form.isEmpty() ? "" : " (" + form + ")");
         String intro = "Medicines for " + what + (form.isEmpty() ? "" : ", " + form) + ". ";
-        answerDialog(title, pages.get(0)[0], intro + pages.get(0)[1], pages.subList(1, pages.size()), 0);
+        answerDialog(heading, pages.get(0)[0], intro + pages.get(0)[1], pages.subList(1, pages.size()), 0);
     }
 
     Button formButton(String label, final String formKey, final List<String> conds, final int hint, String currentForm) {
@@ -922,7 +957,7 @@ public class MainActivity extends Activity {
     }
 
     void shell(String name) {
-        screenKind = 1; priceBox = null; priceRun = null; medVoiceBox = null; medVoiceRun = null; syncBack();
+        screenKind = 1; priceBox = null; priceRun = null; priceList = null; medVoiceBox = null; medVoiceRun = null; medList = null; syncBack();
         root = new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL); root.setBackgroundColor(navy); root.setFocusableInTouchMode(true);
         LinearLayout head = new LinearLayout(this); head.setOrientation(LinearLayout.VERTICAL);
         head.setPadding(dp(8), dp(6), dp(8), dp(6)); head.setBackgroundColor(navy);
@@ -1225,7 +1260,7 @@ public class MainActivity extends Activity {
 
     // ---------------- Voice Assistant ----------------
     static final String MED_DISCLAIMER = "The Medical Database is provided for reference only and is not actual medical advice. " + MedCondition.ADVICE;
-    int medVoiceDb = 0; EditText medVoiceBox; Runnable medVoiceRun;
+    int medVoiceDb = 0; EditText medVoiceBox; Runnable medVoiceRun; LinearLayout medList;
     List<String> voiceCandidates = Collections.emptyList();
 
     View medDisclaimerView() { TextView t = tv("⚠ " + MED_DISCLAIMER, 13); t.setTextColor(0xFFB71C1C); t.setTypeface(null, 3); return t; }
@@ -1289,7 +1324,11 @@ public class MainActivity extends Activity {
         if (selected == 3) { priceVoiceAnswer(spoken); return; }
         final String term = medVoiceTerm(spoken);
         if (term.length() < 3) { toast("Heard: \"" + nz(spoken) + "\". Please say a medicine name, or type and search."); askSay("Sorry, I could not catch a medicine name. Please try again, or type and search."); return; }
-        if (medVoiceBox != null && medVoiceRun != null) { medVoiceBox.setText(term); medVoiceRun.run(); }
+        if (medVoiceBox != null) medVoiceBox.setText(term);
+        if (medList != null) {
+            medList.removeAllViews();
+            medList.addView(tv("Searching Indian medicine catalogue…", 14));
+        }
         final List<String> fallbacks = new ArrayList<>(voiceCandidates);
         schedulePleaseWaitSpeech();
         catalogSearchAsync(term, 100, res0 -> {
@@ -1369,6 +1408,30 @@ public class MainActivity extends Activity {
             if (s1 != s2) return Integer.compare(s1, s2);
             return k1.compareTo(k2);
         });
+        if (medList != null) {
+            if (medVoiceBox != null) medVoiceBox.setText(term);
+            showIndianList(medList, term, res == null ? new ArrayList<>() : res, extra);
+            if (found.isEmpty()) {
+                askSay("I could not find " + MedSpeech.speakable(term) + " in the Indian Medical Database. Please check the spelling or type and search.");
+            } else {
+                StringBuilder say = new StringBuilder("Found " + found.size() + " matches for " + MedSpeech.speakable(term) + ". Top options include ");
+                for (int i = 0; i < Math.min(2, found.size()); i++) {
+                    if (i > 0) say.append(" and ");
+                    Hit h = found.get(i);
+                    String nm = h.p != null ? h.p.name : nz(h.m.get("name"));
+                    say.append(MedSpeech.speakable(nm));
+                    if (h.p != null) {
+                        say.append(" at ").append(PriceLogic.speakRupees(h.p.mrp));
+                    } else if (prices != null) {
+                        PriceItem pi = MedList.pick(prices.get(PriceLogic.norm(nm)));
+                        if (pi != null) say.append(" at ").append(PriceLogic.speakRupees(pi.mrp));
+                    }
+                }
+                say.append(". Tap Details on any card.");
+                askSay(say.toString());
+            }
+            return;
+        }
         showHits(term, found, pm, !MedCondition.parseForm(q).isEmpty());
     }
 
@@ -1463,7 +1526,7 @@ public class MainActivity extends Activity {
     }
 
     // ---------------- Indian Medicine Prices Screen ----------------
-    EditText priceBox; Runnable priceRun;
+    EditText priceBox; Runnable priceRun; LinearLayout priceList;
     static final String[] PRICE_FORM_LABELS = new String[]{"All forms", "Tablets & capsules", "Syrups & liquids", "Injections", "Drops (eye / ear)", "Creams & ointments", "Inhalers & respules"};
     static final String[] PRICE_FORM_KEYS = new String[]{"", "tablet", "syrup", "injection", "drop", "cream", "inhaler"};
 
@@ -1484,6 +1547,7 @@ public class MainActivity extends Activity {
         max.setInputType(android.text.InputType.TYPE_CLASS_NUMBER | android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL); body.addView(max);
         Button mic = voiceBtn("Voice Assistant: ask about a price"); body.addView(mic); mic.setOnClickListener(v -> medicineVoiceStart(3));
         final LinearLayout list = new LinearLayout(this); list.setOrientation(LinearLayout.VERTICAL); body.addView(list);
+        priceList = list;
 
         final java.util.concurrent.atomic.AtomicBoolean[] current = {new java.util.concurrent.atomic.AtomicBoolean(true)};
         final Runnable run = () -> {
@@ -1591,7 +1655,11 @@ public class MainActivity extends Activity {
             askSay("Sorry, I could not catch a medicine name. Please try again, or type and search.");
             return;
         }
-        if (priceBox != null && priceRun != null) { priceBox.setText(q.term); priceRun.run(); }
+        if (priceBox != null) priceBox.setText(q.term);
+        if (priceList != null) {
+            priceList.removeAllViews();
+            priceList.addView(tv("Searching prices…", 14));
+        }
         final List<String> fallbacks = new ArrayList<>(voiceCandidates);
         schedulePleaseWaitSpeech();
         final java.util.concurrent.atomic.AtomicBoolean cancel = new java.util.concurrent.atomic.AtomicBoolean(false);
@@ -1648,6 +1716,48 @@ public class MainActivity extends Activity {
 
     void priceVoiceSpeak(PriceQuery q, List<PriceItem> res, PriceItem ref, PriceLogic.CheaperFinder finder, PriceLogic.Ranked ranked, double[] same) {
         String whatSpoken = MedSpeech.speakable(q.term + (q.form.isEmpty() ? "" : " " + q.form)) + (q.maxPrice > 0 ? " under " + PriceLogic.speakRupees(q.maxPrice) : "");
+        if (priceList != null) {
+            if (priceBox != null) priceBox.setText(q.term);
+            if (res == null) {
+                priceList.removeAllViews();
+                priceList.addView(tv("Could not read price list.", 15));
+                askSay("The price list could not be read completely. Please try again.");
+                return;
+            }
+            if (res.isEmpty() || (ranked != null && ranked.items.isEmpty())) {
+                priceList.removeAllViews();
+                priceList.addView(tv("No prices found for \"" + q.term + "\".", 15));
+                askSay("I could not find a price for " + whatSpoken + ". Please check the spelling or type and search.");
+                return;
+            }
+            if (q.intent == PriceQuery.CHEAPEST || q.intent == PriceQuery.COSTLIEST) {
+                showPriceResults(priceList, ranked.items, q.term);
+                boolean cheap = q.intent == PriceQuery.CHEAPEST;
+                askSay((cheap ? "The cheapest options are: " : "The most expensive options are: ")
+                        + PriceLogic.rankSpeech(ranked.items, 2, ranked.perUnit) + ". Tap Details on any card.");
+                return;
+            }
+            if (q.intent == PriceQuery.CHEAPER) {
+                List<PriceItem> best = finder != null && finder.possible() ? finder.best(50) : new ArrayList<>();
+                showPriceResults(priceList, best, ref.name);
+                if (best.isEmpty()) {
+                    askSay("No cheaper options found for " + MedSpeech.speakable(ref.name) + ".");
+                } else {
+                    askSay("Cheaper options for " + MedSpeech.speakable(ref.name) + " include "
+                            + PriceLogic.rankSpeech(best, 2, finder.isPerUnit()) + ". Tap Details on any card.");
+                }
+                return;
+            }
+            showPriceResults(priceList, res, q.term);
+            StringBuilder say = new StringBuilder("Found " + res.size() + " price matches for " + whatSpoken + ". Top options include ");
+            for (int i = 0; i < Math.min(2, res.size()); i++) {
+                if (i > 0) say.append(" and ");
+                say.append(MedSpeech.speakable(res.get(i).name)).append(" at ").append(PriceLogic.speakRupees(res.get(i).mrp));
+            }
+            say.append(". Tap Details or Cheaper on any card.");
+            askSay(say.toString());
+            return;
+        }
         if (res == null) {
             String m = "The price list could not be read completely. Please try again.";
             answerDialog("Indian Medicine Prices", m, m, null, 0);
