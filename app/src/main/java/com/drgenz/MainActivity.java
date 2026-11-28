@@ -335,11 +335,17 @@ public class MainActivity extends Activity {
         medVoiceDb = db;
         if (money) { priceVoiceAnswer(text); return; }
         if (routeIllness(text, 0)) return;
+        IllnessSynonyms.Match syn = IllnessSynonyms.lookup(this, text);
+        if (syn != null && db != 3) {
+            toast(syn.displayCategory + " → " + syn.searchGeneric);
+            medicineVoiceAnswer(0, syn.searchGeneric);
+            return;
+        }
         if (db == 3) priceVoiceAnswer(text); else medicineVoiceAnswer(0, text);
     }
 
     boolean routeIllness(String spoken, int db) {
-        String lc = nz(spoken).toLowerCase(Locale.ROOT);
+        String lc = IllnessSynonyms.cleanSpokenIllness(nz(spoken));
         String forParse = lc.replaceAll("\\b(indian|india|database|databases|catalogue|catalog)\\b", " ")
                 .replaceAll("\\s+(in|from|on|using|the|of|by)\\s*$", "").replaceAll("\\s+", " ").trim();
         List<String> conds = MedCondition.parse(forParse);

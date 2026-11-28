@@ -1,8 +1,8 @@
 {
-  "latestVersionCode": 57,
+  "latestVersionCode": 58,
   "minRequiredVersionCode": 40,
-  "versionName": "1.8.36",
-  "updateMessage": "A new version of Indian Medical Database is available with FDA-approved indications fallback when Indian use tags are missing.",
+  "versionName": "1.8.37",
+  "updateMessage": "A new version of Indian Medical Database is available with 220+ Indian primary-care symptom & illness voice/text synonyms (headache, gas, loose motion, UTI, vertigo, etc.).",
   "playStoreUrl": "https://play.google.com/store/apps/details?id=com.drgenz.meddb",
   "websiteUrl": "https://drgenz.info"
 }

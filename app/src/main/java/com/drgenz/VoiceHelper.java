@@ -299,8 +299,15 @@ public final class VoiceHelper {
                 .replaceAll("\\s+", " ")
                 .trim();
 
-        // Remove common spoken English filler phrases
-        cleaned = cleaned.replaceAll(
+        // Remove common spoken English filler phrases & fix speech-to-text word splits
+        cleaned = cleaned
+                .replace("head ache", "headache")
+                .replace("stomach ache", "stomachache")
+                .replace("tooth ache", "toothache")
+                .replace("back ache", "backache")
+                .replace("heart burn", "heartburn")
+                .replace("ring worm", "ringworm")
+                .replaceAll(
                 "\\b(tell me about|what is the price of|price of|tablet price|capsule price|medicine price|ki dawa|ka price)\\b", " ")
                 .replaceAll("\\s+", " ")
                 .trim();
