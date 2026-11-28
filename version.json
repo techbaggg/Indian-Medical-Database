@@ -1,8 +1,8 @@
 {
-  "latestVersionCode": 53,
+  "latestVersionCode": 54,
   "minRequiredVersionCode": 40,
-  "versionName": "1.8.32",
-  "updateMessage": "A new version of Indian Medical Database is available with a quick home-screen search bar, interactive instruction video guide, and raised UI buttons.",
+  "versionName": "1.8.33",
+  "updateMessage": "A new version of Indian Medical Database is available with sticky top Pause/Read Aloud voice controls, outside-tap dialog protection, and faster voice response.",
   "playStoreUrl": "https://play.google.com/store/apps/details?id=com.drgenz.meddb",
   "websiteUrl": "https://drgenz.info"
 }

@@ -209,6 +209,9 @@ public final class VoiceHelper {
         intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, DEFAULT_LOCALE);
         intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, DEFAULT_LOCALE);
         intent.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5);
+        intent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 1000L);
+        intent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 800L);
+        intent.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
         intent.putExtra(RecognizerIntent.EXTRA_PROMPT,
                 prompt == null ? "Ask about a medicine" : prompt);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {

@@ -359,6 +359,8 @@ public class MainActivity extends Activity {
 
     AlertDialog showDlg(AlertDialog.Builder b, boolean follow) {
         final AlertDialog d = b.create();
+        d.setCanceledOnTouchOutside(false);
+        d.setCancelable(true);
         d.setOnDismissListener(x -> {
             askStopAudio();
             dlgStack.remove(x);
@@ -457,6 +459,7 @@ public class MainActivity extends Activity {
         final AlertDialog wait = new AlertDialog.Builder(this).setTitle("Searching…")
                 .setMessage("Looking for medicines listed for " + String.join(" and ", conds) + ". The first search can take a few seconds.")
                 .setNegativeButton("Cancel", (d, w) -> { cancel.set(true); cancelPleaseWaitSpeech(); askStopAudio(); }).setCancelable(false).create();
+        wait.setCanceledOnTouchOutside(false);
         wait.show();
         catalogExec.execute(() -> {
             List<String[]> cands = null; Map<String, List<PriceItem>> prices = null; boolean ok = false;
@@ -521,11 +524,78 @@ public class MainActivity extends Activity {
 
     void medicineCard(String title, String message, final String speech) {
         askWarmTts();
-        final AlertDialog dlg = showDlg(new AlertDialog.Builder(this).setTitle(title).setMessage(message)
-                .setPositiveButton("Close", null).setNeutralButton("Speak again", null).setNegativeButton("Stop", null), false);
-        dlg.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v -> askSay(speech));
-        dlg.getButton(AlertDialog.BUTTON_NEGATIVE).setOnClickListener(v -> askStopAudio());
-        askSay(speech);
+        LinearLayout cardRoot = new LinearLayout(this);
+        cardRoot.setOrientation(LinearLayout.VERTICAL);
+        cardRoot.setPadding(dp(16), dp(8), dp(16), dp(8));
+        cardRoot.setClipToPadding(false);
+        cardRoot.setClipChildren(false);
+
+        LinearLayout topBar = new LinearLayout(this);
+        topBar.setOrientation(LinearLayout.HORIZONTAL);
+        topBar.setGravity(Gravity.CENTER_VERTICAL);
+        topBar.setPadding(0, dp(2), 0, dp(10));
+        topBar.setClipToPadding(false);
+        topBar.setClipChildren(false);
+
+        final boolean[] speaking = {true};
+        final Button toggleVoice = styledBtn("Pause Voice", 0xFFB91C1C);
+        toggleVoice.setMinHeight(dp(44));
+        LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(0, -2, 1f);
+        tlp.setMarginEnd(dp(10));
+        toggleVoice.setLayoutParams(tlp);
+
+        Button closeBtn = secondaryBtn("Close");
+        closeBtn.setMinHeight(dp(44));
+        closeBtn.setLayoutParams(new LinearLayout.LayoutParams(-2, -2));
+
+        topBar.addView(toggleVoice);
+        topBar.addView(closeBtn);
+        cardRoot.addView(topBar);
+
+        ScrollView sv = new ScrollView(this);
+        TextView bodyTv = tv(message, 15);
+        bodyTv.setTextIsSelectable(true);
+        bodyTv.setPadding(0, dp(4), 0, dp(8));
+        sv.addView(bodyTv);
+        cardRoot.addView(sv, new LinearLayout.LayoutParams(-1, 0, 1f));
+
+        final Runnable setIdleUi = () -> {
+            speaking[0] = false;
+            toggleVoice.setText("Read Aloud");
+            applyBtnColor(toggleVoice, teal);
+        };
+        final Runnable setSpeakingUi = () -> {
+            speaking[0] = true;
+            toggleVoice.setText("Pause Voice");
+            applyBtnColor(toggleVoice, 0xFFB91C1C);
+        };
+
+        final AlertDialog dlg = showDlg(new AlertDialog.Builder(this).setTitle(title).setView(cardRoot), false);
+        closeBtn.setOnClickListener(v -> dlg.dismiss());
+        toggleVoice.setOnClickListener(v -> {
+            if (speaking[0]) {
+                askStopAudio();
+                setIdleUi.run();
+            } else {
+                setSpeakingUi.run();
+                askOnSpeechDone = () -> postUi(setIdleUi);
+                askSay(speech);
+            }
+        });
+        dlg.setOnShowListener(d -> {
+            setSpeakingUi.run();
+            askOnSpeechDone = () -> postUi(setIdleUi);
+            askSay(speech);
+        });
+    }
+
+    void applyBtnColor(Button b, int bgColor) {
+        GradientDrawable g = new GradientDrawable();
+        g.setColor(bgColor);
+        g.setCornerRadius(dp(12));
+        android.graphics.drawable.RippleDrawable rp = new android.graphics.drawable.RippleDrawable(
+                android.content.res.ColorStateList.valueOf(0x40FFFFFF), g, null);
+        b.setBackground(rp);
     }
 
     static final String EXAMPLES_MEDICAL = "For example: • \"Tell me about paracetamol\" • \"Side effects of metformin\" • \"Medicines for fever\" "
@@ -566,6 +636,8 @@ public class MainActivity extends Activity {
 
     // ---------------- Voice Output (TTS) ----------------
     android.speech.tts.TextToSpeech askTts; boolean askTtsReady = false, askTtsFailed = false; String askPendingSpeech = null;
+    Runnable askOnSpeechDone = null;
+    volatile String askLastUtteranceId = null;
 
     void askWarmTts() {
         try {
@@ -577,6 +649,17 @@ public class MainActivity extends Activity {
                 if (askTtsReady) {
                     VoiceHelper.applyEnglishSpeechLocale(engine);
                     engine.setPitch(1.0f);
+                    engine.setOnUtteranceProgressListener(new android.speech.tts.UtteranceProgressListener() {
+                        @Override public void onStart(String utteranceId) { }
+                        @Override public void onDone(String utteranceId) {
+                            if (utteranceId != null && utteranceId.equals(askLastUtteranceId)) {
+                                Runnable cb = askOnSpeechDone;
+                                askOnSpeechDone = null;
+                                if (cb != null) cb.run();
+                            }
+                        }
+                        @Override public void onError(String utteranceId) { }
+                    });
                     if (askPendingSpeech != null) { String t = askPendingSpeech; askPendingSpeech = null; askSpeakNow(t); }
                 } else { askTtsFailed = true; askPendingSpeech = null; }
             });
@@ -604,12 +687,13 @@ public class MainActivity extends Activity {
             }
             if (parts.isEmpty()) return;
             askTts.stop();
+            askLastUtteranceId = "askc" + (parts.size() - 1);
             for (int n = 0; n < parts.size(); n++)
                 askTts.speak(parts.get(n), n == 0 ? android.speech.tts.TextToSpeech.QUEUE_FLUSH : android.speech.tts.TextToSpeech.QUEUE_ADD, null, "askc" + n);
         } catch (Throwable ex) { }
     }
 
-    void askStopAudio() { askPendingSpeech = null; try { if (askTts != null) askTts.stop(); } catch (Throwable ignored) { } }
+    void askStopAudio() { askPendingSpeech = null; askOnSpeechDone = null; askLastUtteranceId = null; try { if (askTts != null) askTts.stop(); } catch (Throwable ignored) { } }
 
     final android.os.Handler searchWaitHandler = new android.os.Handler(android.os.Looper.getMainLooper());
     Runnable searchWaitSay;
