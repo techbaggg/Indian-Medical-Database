@@ -523,6 +523,10 @@ public class MainActivity extends Activity {
     }
 
     void medicineCard(String title, String message, final String speech) {
+        medicineCard(new MedCard.Card(title, message, speech));
+    }
+
+    void medicineCard(final MedCard.Card card) {
         askWarmTts();
         LinearLayout cardRoot = new LinearLayout(this);
         cardRoot.setOrientation(LinearLayout.VERTICAL);
@@ -533,7 +537,7 @@ public class MainActivity extends Activity {
         LinearLayout topBar = new LinearLayout(this);
         topBar.setOrientation(LinearLayout.HORIZONTAL);
         topBar.setGravity(Gravity.CENTER_VERTICAL);
-        topBar.setPadding(0, dp(2), 0, dp(10));
+        topBar.setPadding(0, dp(2), 0, dp(8));
         topBar.setClipToPadding(false);
         topBar.setClipChildren(false);
 
@@ -552,13 +556,6 @@ public class MainActivity extends Activity {
         topBar.addView(closeBtn);
         cardRoot.addView(topBar);
 
-        ScrollView sv = new ScrollView(this);
-        TextView bodyTv = tv(message, 15);
-        bodyTv.setTextIsSelectable(true);
-        bodyTv.setPadding(0, dp(4), 0, dp(8));
-        sv.addView(bodyTv);
-        cardRoot.addView(sv, new LinearLayout.LayoutParams(-1, 0, 1f));
-
         final Runnable setIdleUi = () -> {
             speaking[0] = false;
             toggleVoice.setText("Read Aloud");
@@ -570,7 +567,96 @@ public class MainActivity extends Activity {
             applyBtnColor(toggleVoice, 0xFFB91C1C);
         };
 
-        final AlertDialog dlg = showDlg(new AlertDialog.Builder(this).setTitle(title).setView(cardRoot), false);
+        final ScrollView sv = new ScrollView(this);
+        final LinearLayout contentBox = new LinearLayout(this);
+        contentBox.setOrientation(LinearLayout.VERTICAL);
+        final Button readSafetyBtn = styledBtn("Read Safety Warnings", 0xFFB45309);
+        readSafetyBtn.setMinHeight(dp(44));
+        readSafetyBtn.setVisibility(View.GONE);
+        readSafetyBtn.setOnClickListener(v -> {
+            setSpeakingUi.run();
+            askOnSpeechDone = () -> postUi(setIdleUi);
+            askSay(card.safetySpoken);
+        });
+        contentBox.addView(readSafetyBtn);
+
+        final TextView bodyTv = tv(card.screen, 15);
+        bodyTv.setTextIsSelectable(true);
+        bodyTv.setPadding(0, dp(4), 0, dp(8));
+        contentBox.addView(bodyTv);
+        sv.addView(contentBox);
+
+        final boolean hasSafety = card.safetyText != null && !card.safetyText.isEmpty();
+        final boolean hasPharm = card.pharmacologyText != null && !card.pharmacologyText.isEmpty();
+        if (hasSafety || hasPharm) {
+            LinearLayout tabBar = new LinearLayout(this);
+            tabBar.setOrientation(LinearLayout.HORIZONTAL);
+            tabBar.setPadding(0, 0, 0, dp(8));
+            tabBar.setClipToPadding(false);
+            tabBar.setClipChildren(false);
+
+            final List<Button> tabs = new ArrayList<>();
+            final Button tOverview = styledBtn("Overview", teal);
+            tOverview.setTextSize(13);
+            tOverview.setMinHeight(dp(38));
+            tOverview.setPadding(dp(10), dp(6), dp(10), dp(6));
+            LinearLayout.LayoutParams lp0 = new LinearLayout.LayoutParams(0, -2, 1f);
+            lp0.setMarginEnd(dp(6));
+            tOverview.setLayoutParams(lp0);
+            tabs.add(tOverview);
+            tabBar.addView(tOverview);
+
+            final Button tSafety = hasSafety ? styledBtn("Safety", 0xFF64748B) : null;
+            if (tSafety != null) {
+                tSafety.setTextSize(13);
+                tSafety.setMinHeight(dp(38));
+                tSafety.setPadding(dp(10), dp(6), dp(10), dp(6));
+                LinearLayout.LayoutParams lp1 = new LinearLayout.LayoutParams(0, -2, 1f);
+                if (hasPharm) lp1.setMarginEnd(dp(6));
+                tSafety.setLayoutParams(lp1);
+                tabs.add(tSafety);
+                tabBar.addView(tSafety);
+            }
+
+            final Button tPharm = hasPharm ? styledBtn("Pharmacology", 0xFF64748B) : null;
+            if (tPharm != null) {
+                tPharm.setTextSize(13);
+                tPharm.setMinHeight(dp(38));
+                tPharm.setPadding(dp(10), dp(6), dp(10), dp(6));
+                tPharm.setLayoutParams(new LinearLayout.LayoutParams(0, -2, 1f));
+                tabs.add(tPharm);
+                tabBar.addView(tPharm);
+            }
+
+            final java.util.function.Consumer<Button> selectTab = active -> {
+                for (Button b : tabs) applyBtnColor(b, b == active ? teal : 0xFF64748B);
+                sv.scrollTo(0, 0);
+            };
+            tOverview.setOnClickListener(v -> {
+                selectTab.accept(tOverview);
+                readSafetyBtn.setVisibility(View.GONE);
+                bodyTv.setText(card.screen);
+            });
+            if (tSafety != null) {
+                tSafety.setOnClickListener(v -> {
+                    selectTab.accept(tSafety);
+                    readSafetyBtn.setVisibility(card.safetySpoken != null && !card.safetySpoken.isEmpty() ? View.VISIBLE : View.GONE);
+                    bodyTv.setText(card.safetyText);
+                });
+            }
+            if (tPharm != null) {
+                tPharm.setOnClickListener(v -> {
+                    selectTab.accept(tPharm);
+                    readSafetyBtn.setVisibility(View.GONE);
+                    bodyTv.setText(card.pharmacologyText);
+                });
+            }
+            cardRoot.addView(tabBar);
+        }
+
+        cardRoot.addView(sv, new LinearLayout.LayoutParams(-1, 0, 1f));
+
+        final AlertDialog dlg = showDlg(new AlertDialog.Builder(this).setTitle(card.title).setView(cardRoot), false);
         closeBtn.setOnClickListener(v -> dlg.dismiss());
         toggleVoice.setOnClickListener(v -> {
             if (speaking[0]) {
@@ -579,13 +665,13 @@ public class MainActivity extends Activity {
             } else {
                 setSpeakingUi.run();
                 askOnSpeechDone = () -> postUi(setIdleUi);
-                askSay(speech);
+                askSay(card.spoken);
             }
         });
         dlg.setOnShowListener(d -> {
             setSpeakingUi.run();
             askOnSpeechDone = () -> postUi(setIdleUi);
-            askSay(speech);
+            askSay(card.spoken);
         });
     }
 
@@ -1102,7 +1188,7 @@ public class MainActivity extends Activity {
             } catch (Throwable ignored) { }
             final List<ClinicalMonograph.Entry> monographs = ClinicalMonograph.lookupForMedicine(this, p != null ? p.comp : "", name);
             final MedCard.Card card = MedCard.build(name, rec, p, same, lo, hi, MED_DISCLAIMER, PriceLogic.PRICE_DISCLAIMER, monographs);
-            postUi(() -> { if (!isFinishing() && !isDestroyed()) medicineCard(card.title, card.screen, card.spoken); });
+            postUi(() -> { if (!isFinishing() && !isDestroyed()) medicineCard(card); });
         });
     }
 

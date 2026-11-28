@@ -22,10 +22,20 @@ import java.util.Map;
 public final class MedCard {
     private MedCard() { }
 
-    /** Text for the screen and the sentences to read aloud. */
+    /** Text for the screen (3 tabs) and the sentences to read aloud. */
     public static final class Card {
-        public final String title, screen, spoken;
-        Card(String title, String screen, String spoken) { this.title = title; this.screen = screen; this.spoken = spoken; }
+        public final String title, screen, spoken, safetyText, safetySpoken, pharmacologyText;
+        Card(String title, String screen, String spoken) {
+            this(title, screen, spoken, "", "", "");
+        }
+        Card(String title, String screen, String spoken, String safetyText, String safetySpoken, String pharmacologyText) {
+            this.title = title;
+            this.screen = screen;
+            this.spoken = spoken;
+            this.safetyText = safetyText;
+            this.safetySpoken = safetySpoken;
+            this.pharmacologyText = pharmacologyText;
+        }
     }
 
     private static String nz(String s) { return s == null ? "" : s.trim(); }
@@ -211,22 +221,50 @@ public final class MedCard {
             }
         }
 
-        // ---- 6. supplemental clinical dose & safety reference (only adds missing clinical fields by active ingredient)
+        // ---- 6. supplemental clinical sections (Overview dosing/routes, Safety & Special Populations, Pharmacology & Codes)
+        StringBuilder safetyScr = new StringBuilder();
+        StringBuilder safetySay = new StringBuilder();
+        StringBuilder pharmScr = new StringBuilder();
+
         if (monographs != null && !monographs.isEmpty()) {
-            scr.append("\nClinical Dose & Safety Reference (by Active Ingredient)\n");
-            List<String> refNames = new ArrayList<>();
+            StringBuilder overviewDosing = new StringBuilder();
             for (ClinicalMonograph.Entry m : monographs) {
-                if (m.dosage.isEmpty() && m.warnings.isEmpty() && m.safety.isEmpty() && m.interactions.isEmpty()) continue;
                 String label = tidyName(m.key);
-                refNames.add(MedSpeech.speakable(label));
-                scr.append("• ").append(label).append("\n");
-                if (!m.dosage.isEmpty()) scr.append("  Dosage & administration: ").append(m.dosage).append("\n");
-                if (!m.warnings.isEmpty()) scr.append("  Warnings & contraindications: ").append(m.warnings).append("\n");
-                if (!m.safety.isEmpty()) scr.append("  Pregnancy & population safety: ").append(m.safety).append("\n");
-                if (!m.interactions.isEmpty()) scr.append("  Drug interactions: ").append(m.interactions).append("\n");
+                if (!m.standardRoutes.isEmpty() || !m.standardForms.isEmpty() || !m.dosage.isEmpty()) {
+                    overviewDosing.append("• ").append(label).append("\n");
+                    if (!m.standardRoutes.isEmpty()) overviewDosing.append("  Standard routes (UK dm+d): ").append(m.standardRoutes).append("\n");
+                    if (!m.standardForms.isEmpty()) overviewDosing.append("  Standard forms (UK dm+d): ").append(m.standardForms).append("\n");
+                    if (!m.dosage.isEmpty()) overviewDosing.append("  Dosage & administration (FDA): ").append(m.dosage).append("\n");
+                }
+
+                if (!m.warnings.isEmpty() || !m.pregnancy.isEmpty() || !m.nursingMothers.isEmpty()
+                        || !m.pediatricUse.isEmpty() || !m.geriatricUse.isEmpty()
+                        || !m.interactions.isEmpty() || !m.overdosage.isEmpty()) {
+                    safetyScr.append("• ").append(label).append("\n");
+                    safetySay.append(sentence("Safety warnings for " + MedSpeech.speakable(label)));
+                    if (!m.warnings.isEmpty()) {
+                        safetyScr.append("  Warnings & contraindications: ").append(m.warnings).append("\n");
+                        safetySay.append(sentence(MedSpeech.speakable(m.warnings)));
+                    }
+                    if (!m.pregnancy.isEmpty()) safetyScr.append("  Pregnancy: ").append(m.pregnancy).append("\n");
+                    if (!m.nursingMothers.isEmpty()) safetyScr.append("  Lactation (Nursing Mothers): ").append(m.nursingMothers).append("\n");
+                    if (!m.pediatricUse.isEmpty()) safetyScr.append("  Pediatric use: ").append(m.pediatricUse).append("\n");
+                    if (!m.geriatricUse.isEmpty()) safetyScr.append("  Geriatric use: ").append(m.geriatricUse).append("\n");
+                    if (!m.interactions.isEmpty()) safetyScr.append("  Drug interactions: ").append(m.interactions).append("\n");
+                    if (!m.overdosage.isEmpty()) safetyScr.append("  Overdosage: ").append(m.overdosage).append("\n");
+                    safetyScr.append("\n");
+                }
+
+                if (!m.mechanism.isEmpty() || !m.monitoring.isEmpty() || !m.snomedVtmid.isEmpty()) {
+                    pharmScr.append("• ").append(label).append("\n");
+                    if (!m.mechanism.isEmpty()) pharmScr.append("  Mechanism of action: ").append(m.mechanism).append("\n");
+                    if (!m.monitoring.isEmpty()) pharmScr.append("  Lab monitoring & counseling: ").append(m.monitoring).append("\n");
+                    if (!m.snomedVtmid.isEmpty()) pharmScr.append("  SNOMED CT VTMID (UK NHS dm+d): ").append(m.snomedVtmid).append("\n");
+                    pharmScr.append("\n");
+                }
             }
-            if (!refNames.isEmpty()) {
-                say.append(sentence("Clinical dosage, warnings, and safety reference for " + MedSpeech.list(refNames) + " are shown on screen"));
+            if (overviewDosing.length() > 0) {
+                scr.append("\nClinical Dosing & Standard Routes (by Active Ingredient)\n").append(overviewDosing);
             }
         }
 
@@ -237,7 +275,15 @@ public final class MedCard {
             scr.append("  ").append(priceDisclaimer);
             say.append(sentence(priceDisclaimer));
         }
-        return new Card(title, scr.toString().trim(), say.toString().trim());
+        if (safetyScr.length() > 0) {
+            safetyScr.append(nz(medDisclaimer));
+            safetySay.append(sentence(nz(medDisclaimer)));
+        }
+        if (pharmScr.length() > 0) {
+            pharmScr.append(nz(medDisclaimer));
+        }
+        return new Card(title, scr.toString().trim(), say.toString().trim(),
+                safetyScr.toString().trim(), safetySay.toString().trim(), pharmScr.toString().trim());
     }
 
     /** The composition is already shown under "Chemical composition", so the price block does not repeat it. */

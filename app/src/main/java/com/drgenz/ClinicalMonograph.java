@@ -19,8 +19,8 @@ import java.util.Set;
 import java.util.zip.GZIPInputStream;
 
 /**
- * Supplemental ingredient-level clinical reference (dosage & administration, warnings, contraindications,
- * pregnancy/population safety, drug interactions, and fallback side effects) extracted from FDA labels.
+ * Supplemental ingredient-level clinical reference (FDA label sections + UK NHS dm+d SNOMED VTMID,
+ * standard routes, and standard forms).
  *
  * Retained Indian database records (brand names, MRP, pack size, uses, Indian FDCs) are never overwritten;
  * this class only supplies missing clinical details keyed by normalized active ingredient.
@@ -61,18 +61,43 @@ public final class ClinicalMonograph {
         public final String key;
         public final String dosage;
         public final String warnings;
-        public final String safety;
+        public final String pregnancy;
+        public final String nursingMothers;
+        public final String pediatricUse;
+        public final String geriatricUse;
         public final String interactions;
+        public final String overdosage;
+        public final String mechanism;
+        public final String monitoring;
         public final String sideEffects;
+        public final String snomedVtmid;
+        public final String standardRoutes;
+        public final String standardForms;
 
-        public Entry(String key, String dosage, String warnings, String safety, String interactions, String sideEffects) {
+        public Entry(String key, String dosage, String warnings, String pregnancy, String nursingMothers,
+                     String pediatricUse, String geriatricUse, String interactions, String overdosage,
+                     String mechanism, String monitoring, String sideEffects,
+                     String snomedVtmid, String standardRoutes, String standardForms) {
             this.key = key;
             this.dosage = dosage;
             this.warnings = warnings;
-            this.safety = safety;
+            this.pregnancy = pregnancy;
+            this.nursingMothers = nursingMothers;
+            this.pediatricUse = pediatricUse;
+            this.geriatricUse = geriatricUse;
             this.interactions = interactions;
+            this.overdosage = overdosage;
+            this.mechanism = mechanism;
+            this.monitoring = monitoring;
             this.sideEffects = sideEffects;
+            this.snomedVtmid = snomedVtmid;
+            this.standardRoutes = standardRoutes;
+            this.standardForms = standardForms;
         }
+    }
+
+    private static String col(String[] p, int idx) {
+        return idx < p.length ? p[idx].trim() : "";
     }
 
     private static Map<String, Entry> load(Context ctx) {
@@ -80,7 +105,7 @@ public final class ClinicalMonograph {
         if (m != null) return m;
         synchronized (LOCK) {
             if (cache != null) return cache;
-            Map<String, Entry> map = new HashMap<>(1024);
+            Map<String, Entry> map = new HashMap<>(2048);
             if (ctx != null) {
                 try (InputStream raw = ctx.getAssets().open(ASSET_NAME);
                      GZIPInputStream gz = new GZIPInputStream(raw);
@@ -88,10 +113,15 @@ public final class ClinicalMonograph {
                     String line = br.readLine(); // header
                     while ((line = br.readLine()) != null) {
                         String[] p = line.split("\t", -1);
-                        if (p.length < 6) continue;
+                        if (p.length < 2) continue;
                         String k = p[0].trim().toLowerCase(Locale.ROOT);
                         if (!k.isEmpty()) {
-                            map.put(k, new Entry(k, p[1].trim(), p[2].trim(), p[3].trim(), p[4].trim(), p[5].trim()));
+                            map.put(k, new Entry(
+                                    k, col(p, 1), col(p, 2), col(p, 3), col(p, 4),
+                                    col(p, 5), col(p, 6), col(p, 7), col(p, 8),
+                                    col(p, 9), col(p, 10), col(p, 11),
+                                    col(p, 12), col(p, 13), col(p, 14)
+                            ));
                         }
                     }
                 } catch (Throwable ignored) { }
@@ -132,7 +162,6 @@ public final class ClinicalMonograph {
             if (e != null) {
                 found.putIfAbsent(e.key, e);
             } else {
-                // Fallback: check individual words (e.g. "dolo 650 paracetamol")
                 for (String w : norm.split(" ")) {
                     if (w.length() >= 4) {
                         Entry ew = map.get(w);
