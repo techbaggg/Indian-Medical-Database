@@ -3,51 +3,57 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Indian Medical Database - Video Guide</title>
+<title>Indian Medical Database - 3.5 Minute Voice Guide</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-  body { background: #F4F7FA; color: #17324D; padding: 12px; display: flex; flex-direction: column; align-items: center; }
-  .player { width: 100%; max-width: 420px; background: #FFFFFF; border-radius: 16px; border: 1px solid #CBD5E1; box-shadow: 0 6px 18px rgba(18,58,99,0.12); overflow: hidden; }
-  .stage-header { background: #123A63; color: #FFFFFF; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; }
-  .stage-header h2 { font-size: 15px; font-weight: 700; }
-  .badge { background: #087F8C; padding: 3px 9px; border-radius: 99px; font-size: 11px; font-weight: 700; }
-  .screen { background: #F8FAFC; padding: 16px; min-height: 310px; display: flex; flex-direction: column; justify-content: space-between; position: relative; }
-  .phone-bar { background: #FFFFFF; border: 1.5px solid #087F8C; border-radius: 12px; padding: 10px 12px; display: flex; align-items: center; gap: 8px; box-shadow: 0 3px 8px rgba(8,127,140,0.12); }
-  .typing { font-size: 14px; font-weight: 600; color: #0F172A; min-height: 20px; border-right: 2px solid #087F8C; padding-right: 4px; animation: blink 0.8s infinite; }
+  body { background: #F4F7FA; color: #17324D; padding: 10px; display: flex; flex-direction: column; align-items: center; }
+  .player { width: 100%; max-width: 440px; background: #FFFFFF; border-radius: 16px; border: 1px solid #CBD5E1; box-shadow: 0 6px 18px rgba(18,58,99,0.12); overflow: hidden; }
+  .stage-header { background: #123A63; color: #FFFFFF; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .stage-header h2 { font-size: 14px; font-weight: 700; flex: 1; }
+  .badge { background: #087F8C; padding: 3px 9px; border-radius: 99px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+  .time-row { background: #0F2E4F; color: #CBD5E1; padding: 5px 14px; font-size: 11px; display: flex; justify-content: space-between; align-items: center; }
+  .progress-wrap { height: 5px; background: #E2E8F0; width: 100%; }
+  .progress-bar { height: 100%; background: #087F8C; width: 0%; transition: width 0.3s linear; }
+  .screen { background: #F8FAFC; padding: 14px; min-height: 315px; display: flex; flex-direction: column; justify-content: space-between; }
+  .phone-bar { background: #FFFFFF; border: 1.5px solid #087F8C; border-radius: 12px; padding: 9px 12px; display: flex; align-items: center; gap: 8px; box-shadow: 0 3px 8px rgba(8,127,140,0.12); }
+  .typing { font-size: 13px; font-weight: 600; color: #0F172A; min-height: 18px; border-right: 2px solid #087F8C; padding-right: 4px; animation: blink 0.8s infinite; }
   @keyframes blink { 50% { border-color: transparent; } }
-  .card { background: #FFFFFF; border: 1px solid #DCE5EF; border-radius: 12px; padding: 12px; margin-top: 10px; box-shadow: 0 2px 6px rgba(15,23,42,0.06); opacity: 0; transform: translateY(8px); transition: all 0.4s ease; }
+  .card { background: #FFFFFF; border: 1px solid #DCE5EF; border-radius: 12px; padding: 11px; margin-top: 10px; box-shadow: 0 2px 6px rgba(15,23,42,0.06); opacity: 0; transform: translateY(8px); transition: all 0.4s ease; }
   .card.show { opacity: 1; transform: translateY(0); }
-  .card-title { font-size: 15px; font-weight: 700; color: #123A63; }
+  .card-title { font-size: 14px; font-weight: 700; color: #123A63; }
   .card-sub { font-size: 12px; color: #047857; font-weight: 600; margin-top: 4px; }
   .card-meta { font-size: 12px; color: #475569; margin-top: 4px; line-height: 1.4; }
-  .pill-row { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
-  .pill { font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 8px; background: #E0F2FE; color: #0369A1; border: 1px solid #BAE6FD; }
+  .pill-row { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .pill { font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 8px; background: #E0F2FE; color: #0369A1; border: 1px solid #BAE6FD; }
   .pill.green { background: #DCFCE7; color: #166534; border-color: #BBF7D0; }
-  .mic-pulse { width: 56px; height: 56px; border-radius: 50%; background: #087F8C; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 24px; margin: 12px auto; box-shadow: 0 0 0 0 rgba(8,127,140,0.45); animation: pulse 1.5s infinite; }
-  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(8,127,140,0.45); } 70% { box-shadow: 0 0 0 16px rgba(8,127,140,0); } 100% { box-shadow: 0 0 0 0 rgba(8,127,140,0); } }
-  .caption { background: #EFF6FF; border-left: 4px solid #087F8C; padding: 10px 12px; border-radius: 8px; font-size: 13px; color: #1E293B; line-height: 1.45; margin-top: 12px; }
-  .progress-wrap { height: 4px; background: #E2E8F0; width: 100%; }
-  .progress-bar { height: 100%; background: #087F8C; width: 0%; transition: width 0.3s linear; }
-  .controls { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: #FFFFFF; border-top: 1px solid #E2E8F0; gap: 8px; }
-  button { background: #087F8C; color: #FFFFFF; border: none; border-radius: 8px; padding: 8px 14px; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .pill.red { background: #FEE2E2; color: #B91C1C; border-color: #FECACA; }
+  .pill.amber { background: #FEF3C7; color: #B45309; border-color: #FDE68A; }
+  .mic-pulse { width: 52px; height: 52px; border-radius: 50%; background: #087F8C; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 22px; margin: 10px auto; box-shadow: 0 0 0 0 rgba(8,127,140,0.45); animation: pulse 1.5s infinite; }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(8,127,140,0.45); } 70% { box-shadow: 0 0 0 14px rgba(8,127,140,0); } 100% { box-shadow: 0 0 0 0 rgba(8,127,140,0); } }
+  .caption { background: #EFF6FF; border-left: 4px solid #087F8C; padding: 10px 12px; border-radius: 8px; font-size: 12.5px; color: #1E293B; line-height: 1.45; margin-top: 10px; }
+  .controls { display: flex; justify-content: space-between; align-items: center; padding: 10px 10px; background: #FFFFFF; border-top: 1px solid #E2E8F0; gap: 6px; flex-wrap: wrap; }
+  button { background: #087F8C; color: #FFFFFF; border: none; border-radius: 8px; padding: 8px 11px; font-size: 12px; font-weight: 700; cursor: pointer; }
   button.sec { background: #334155; }
-  .dots { display: flex; gap: 6px; }
-  .dot { width: 8px; height: 8px; border-radius: 50%; background: #CBD5E1; }
-  .dot.active { background: #087F8C; width: 18px; border-radius: 4px; }
+  button.voice-on { background: #047857; }
+  button.voice-off { background: #64748B; }
 </style>
 </head>
 <body>
 <div class="player">
   <div class="stage-header">
-    <h2 id="stepTitle">1. Search Any Medicine</h2>
-    <span class="badge" id="stepCount">1 / 4</span>
+    <h2 id="stepTitle">1. Welcome</h2>
+    <span class="badge" id="stepCount">1 / 10</span>
+  </div>
+  <div class="time-row">
+    <span id="timeLabel">0:00 / 3:40</span>
+    <span id="voiceStatus">🔊 Voice Narration On</span>
   </div>
   <div class="progress-wrap"><div class="progress-bar" id="prog"></div></div>
   <div class="screen" id="screen"></div>
   <div class="controls">
     <button class="sec" onclick="prevStep()">◀ Prev</button>
-    <div class="dots" id="dots"></div>
     <button id="playBtn" onclick="togglePlay()">⏸ Pause</button>
+    <button id="voiceBtn" class="voice-on" onclick="toggleVoice()">🔊 Voice</button>
     <button onclick="nextStep()">Next ▶</button>
   </div>
 </div>
@@ -55,85 +61,223 @@
 <script>
 const steps = [
   {
-    title: "1. Quick Search from Home",
+    dur: 20,
+    title: "1. Welcome & Home Screen",
+    narration: "Welcome to Indian Medical Database. Your offline reference for over two hundred and forty-eight thousand Indian medicines and two hundred and fifty-six thousand retail prices. From the home screen, you can use the quick search bar at the top, open the Medical Database, compare Medicine Prices, or open Help and this Instruction Guide.",
+    text: "",
     render: () => `
       <div>
-        <div class="phone-bar"><span>🔍</span><span class="typing" id="tw"></span></div>
-        <div class="card" id="c1">
-          <div class="card-title">Dolo 650 Tablet</div>
-          <div class="card-sub">Used for: Pain relief, Treatment of Fever</div>
-          <div class="card-meta">Composition: Paracetamol (650mg) · ₹30.74</div>
-          <div class="pill-row"><span class="pill">👁 Details</span><span class="pill green">💸 Cheaper</span></div>
-        </div>
-      </div>
-      <div class="caption">Tap the search bar at the top of the main screen, type at least 3 letters (brand or salt), and tap <b>Type and Ask</b> or <b>Search Catalogue</b>.</div>`
-    ,
-    text: "Dolo 650"
-  },
-  {
-    title: "2. Search by Illness",
-    render: () => `
-      <div>
-        <div class="phone-bar"><span>🔍</span><span class="typing" id="tw"></span></div>
-        <div class="card" id="c1">
-          <div class="card-title">Medicines for Fever</div>
-          <div class="card-meta">Choose dosage form:</div>
+        <div class="phone-bar"><span>🔍</span><span style="color:#64748B;font-size:13px;flex:1;">Search medicine, brand, or illness...</span><span>🎙</span></div>
+        <div class="card show">
+          <div class="card-title">Main Screen Shortcuts</div>
           <div class="pill-row">
-            <span class="pill">Tablet / Capsule</span>
-            <span class="pill">Syrup</span>
-            <span class="pill">Injection</span>
-            <span class="pill">Drops</span>
+            <span class="pill">🇮🇳 Indian Medical Database</span>
+            <span class="pill green">💰 Indian Medicine Prices</span>
+            <span class="pill">ℹ️ Help & About</span>
+            <span class="pill amber">🎬 Instruction Video</span>
           </div>
         </div>
       </div>
-      <div class="caption">Ask naturally by symptom or illness—such as <b>"Medicines for fever"</b> or <b>"I have cough and cold"</b>—then pick your preferred dosage form.</div>`,
-    text: "Medicines for fever"
+      <div class="caption">Tap the top search bar to start typing immediately, or tap the microphone icon on the right to speak your query.</div>`
   },
   {
-    title: "3. Compare Prices & Cheaper Options",
+    dur: 22,
+    title: "2. Quick Search by Brand or Salt",
+    narration: "To look up any medicine, tap the search bar and type at least three letters of a brand name like Dolo 650, or an active salt like Paracetamol or Metformin. India's top blockbuster and over-the-counter brands appear at the very top, five results at a time.",
+    text: "Paracetamol",
     render: () => `
       <div>
-        <div class="phone-bar"><span>💰</span><span class="typing" id="tw"></span></div>
+        <div class="phone-bar"><span>🔍</span><span class="typing" id="tw"></span></div>
         <div class="card" id="c1">
-          <div class="card-title">Cheaper options (Same Salt)</div>
-          <div class="card-sub">Paracetamol 650mg · ₹12.50 (Save 59%)</div>
-          <div class="card-meta">Tap <b>💸 Cheaper</b> on any medicine row to find lower-cost brands with identical chemical composition.</div>
+          <div class="card-title">Dolo 650 Tablet · Crocin · Calpol</div>
+          <div class="card-sub">Used for: Pain relief, Treatment of Fever · ₹30.74</div>
+          <div class="card-meta">Top OTC &amp; blockbuster brands are prioritized #1–#5. Tap Show Next 5 Brands to load more.</div>
+          <div class="pill-row"><span class="pill">👁 Details</span><span class="pill green">💸 Cheaper</span></div>
         </div>
       </div>
-      <div class="caption">Use <b>Indian Medicine Prices</b> to filter by form, sort by lowest price, or find cheaper generic/brand alternatives.</div>`,
-    text: "Cheapest paracetamol 650"
+      <div class="caption">Results load cleanly in cards right below the search bar—5 brands per page for fast, uncluttered reading.</div>`
   },
   {
-    title: "4. Voice Assistant",
+    dur: 24,
+    title: "3. Search by Illness (220+ Queries)",
+    narration: "You can also search by everyday symptoms or illnesses. For example, ask for medicines for headache, fever, gas, acidity, loose motion, or high blood pressure. The app automatically searches across all relevant generics, showing Dolo 650, Saridon, Combiflam, and Disprin together.",
+    text: "Medicines for headache",
+    render: () => `
+      <div>
+        <div class="phone-bar"><span>🔍</span><span class="typing" id="tw"></span></div>
+        <div class="card" id="c1">
+          <div class="card-title">Headache &amp; Migraine (Multi-Generic)</div>
+          <div class="card-sub">Dolo 650 · Saridon · Combiflam · Disprin</div>
+          <div class="card-meta">Matches Paracetamol, Ibuprofen, Naproxen, Aceclofenac, Aspirin, and Sumatriptan brands automatically.</div>
+        </div>
+      </div>
+      <div class="caption">220+ Indian primary-care symptom synonyms work identically in both Voice Search and Type-and-Ask.</div>`
+  },
+  {
+    dur: 24,
+    title: "4. Voice Assistant (English en-IN)",
+    narration: "Tap the microphone icon to use the Voice Assistant in Indian English. It understands international salt spellings like Acetaminophen for Paracetamol, and handles common speech-to-text splits like head ache or stomach ache. While the cards load, it speaks the top matches aloud.",
+    text: "",
     render: () => `
       <div>
         <div class="mic-pulse">🎙</div>
         <div class="card show">
-          <div class="card-title">"Tell me about metformin"</div>
-          <div class="card-sub">🔊 Speaking clearly at comfortable speed…</div>
-          <div class="card-meta">Displays uses, chemical composition, side effects, and MRP—and reads them aloud automatically.</div>
+          <div class="card-title">"Medicine for headache" / "Price of Pan 40"</div>
+          <div class="card-sub">🔊 "Found matches… Top options include Dolo 650 and Saridon."</div>
+          <div class="card-meta">If a large search takes more than a second, the assistant will politely say: "Please wait while I search."</div>
         </div>
       </div>
-      <div class="caption">Tap the <b>mic icon</b> on the search bar or inside any screen to ask by voice. If a search takes time, the assistant will ask you to wait.</div>`,
-    text: ""
+      <div class="caption">Voice results populate the same interactive card list—no overlapping plain-text popups.</div>`
+  },
+  {
+    dur: 22,
+    title: "5. Details Card: Overview Tab",
+    narration: "Tap Details on any card to open the three-tab clinical card. The Overview tab shows what the medicine is used for, its chemical composition, side effects, substitutes, retail price, and standard clinical routes and dosage reference.",
+    text: "",
+    render: () => `
+      <div>
+        <div class="card show">
+          <div class="card-title">Dolo 650 Tablet</div>
+          <div class="pill-row">
+            <span class="pill">Overview</span>
+            <span class="pill">Safety</span>
+            <span class="pill">Pharmacology</span>
+          </div>
+          <div class="card-sub" style="margin-top:8px;">Used for: Pain relief, Treatment of Fever</div>
+          <div class="card-meta">Chemical composition: Paracetamol (650mg)<br>Standard routes (UK dm+d): Oral · Dosage (FDA): Adult dosing reference</div>
+        </div>
+      </div>
+      <div class="caption">When Indian use or side-effect tags are missing for a brand, FDA clinical reference fills the gap automatically.</div>`
+  },
+  {
+    dur: 24,
+    title: "6. Safety & Pharmacology Tabs",
+    narration: "Switch to the Safety tab to check boxed warnings, contraindications, pregnancy and lactation safety, pediatric and geriatric notes, drug interactions, and overdosage. You can also tap Read Safety Warnings inside that tab, or check the Pharmacology tab for mechanism of action and SNOMED codes.",
+    text: "",
+    render: () => `
+      <div>
+        <div class="card show">
+          <div class="card-title">Safety &amp; Special Populations</div>
+          <div class="pill-row">
+            <span class="pill amber">🔊 Read Safety Warnings</span>
+          </div>
+          <div class="card-meta" style="margin-top:8px;">• Warnings &amp; Contraindications (FDA)<br>• Pregnancy &amp; Lactation (Nursing Mothers)<br>• Pediatric, Geriatric, Interactions &amp; Overdosage<br>• Pharmacology Tab: Mechanism + SNOMED VTMID</div>
+        </div>
+      </div>
+      <div class="caption">Clinical details are organized into clean tabs so you can scan safety and dosing without scrolling through walls of text.</div>`
+  },
+  {
+    dur: 20,
+    title: "7. Controlling Card Voice Playback",
+    narration: "At the top of every medicine card, a sticky control bar stays pinned above the text. Tap the red Pause Voice button at any time to silence speech immediately, or tap Read Aloud to hear the summary again. Tapping outside the card will not close it accidentally.",
+    text: "",
+    render: () => `
+      <div>
+        <div class="card show">
+          <div class="pill-row" style="margin-top:0;">
+            <span class="pill red">⏸ Pause Voice</span>
+            <span class="pill" style="background:#334155;color:#fff;border-color:#334155;">Close</span>
+          </div>
+          <div class="card-meta" style="margin-top:10px;">• Sticky bar stays visible at the top while scrolling.<br>• Automatically switches back to <b>Read Aloud</b> when finished.<br>• Cards stay open until you tap <b>Close</b> or press Back.</div>
+        </div>
+      </div>
+      <div class="caption">Speech stops automatically whenever you close a card or leave the screen.</div>`
+  },
+  {
+    dur: 22,
+    title: "8. Indian Medicine Prices & Filters",
+    narration: "Open Indian Medicine Prices to compare retail prices in Rupees. You can filter by dosage form such as tablets, syrups, injections, drops, creams, or inhalers, sort from lowest to highest price, or enter a maximum price limit.",
+    text: "Azithromycin",
+    render: () => `
+      <div>
+        <div class="phone-bar"><span>💰</span><span class="typing" id="tw"></span></div>
+        <div class="card" id="c1">
+          <div class="card-title">Filter &amp; Sort Controls</div>
+          <div class="card-meta">• Form: Tablets &amp; capsules, Syrups, Injections, Drops...<br>• Sort: Best match, Price low to high, Price high to low<br>• Max price in ₹ (e.g. under 100 rupees)</div>
+        </div>
+      </div>
+      <div class="caption">You can also ask by voice: "Cheapest paracetamol tablets" or "Cough syrup under 100 rupees".</div>`
+  },
+  {
+    dur: 22,
+    title: "9. Finding Cheaper Alternatives",
+    narration: "On any priced medicine card, tap the green Cheaper button to find lower-cost Indian brands that have the exact same chemical composition and strength. The app also shows the per-tablet or per-unit cost so you can compare packs fairly.",
+    text: "",
+    render: () => `
+      <div>
+        <div class="card show">
+          <div class="card-title">💸 Cheaper Alternatives (Same Salt)</div>
+          <div class="card-sub">Matches identical composition &amp; strength</div>
+          <div class="card-meta">Compares MRP and per-unit price (e.g., ₹0.66 per tablet) across 256,645 Indian listings—sorted lowest cost first.</div>
+        </div>
+      </div>
+      <div class="caption">Great for comparing branded medicines against affordable generic equivalents.</div>`
+  },
+  {
+    dur: 22,
+    title: "10. Offline Access & Clinical Advice",
+    narration: "All medicine catalogues, prices, clinical monographs, and this guide work completely offline. Internet is only needed for Google Voice speech recognition. Remember, this app is for reference and education only—always confirm prescribing decisions with a qualified doctor or pharmacist. Thank you for using Indian Medical Database.",
+    text: "",
+    render: () => `
+      <div>
+        <div class="card show">
+          <div class="card-title">100% Offline Clinical Reference</div>
+          <div class="card-sub">248,218 Catalogue Items · 256,645 Price Listings</div>
+          <div class="card-meta">Always verify current prescribing information and consult a Registered Medical Practitioner before clinical use.</div>
+        </div>
+      </div>
+      <div class="caption">You can replay this 3 minute 40 second guide anytime from the main screen.</div>`
   }
 ];
 
-let idx = 0, playing = true, timer = null, twTimer = null;
+const totalSeconds = steps.reduce((a, b) => a + b.dur, 0);
+let idx = 0, playing = true, voiceOn = true, timer = null, tickTimer = null, twTimer = null;
+let stepElapsed = 0;
 
-function renderDots() {
-  const d = document.getElementById("dots");
-  d.innerHTML = steps.map((_, i) => `<div class="dot ${i === idx ? 'active' : ''}"></div>`).join("");
+function fmt(sec) {
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  return m + ":" + (s < 10 ? "0" : "") + s;
+}
+
+function elapsedBefore(i) {
+  let sum = 0;
+  for (let k = 0; k < i; k++) sum += steps[k].dur;
+  return sum;
+}
+
+function speakStep(text) {
+  if (!voiceOn) return;
+  try {
+    if (window.AndroidGuide && typeof window.AndroidGuide.speak === "function") {
+      window.AndroidGuide.speak(text);
+    }
+  } catch (e) {}
+}
+
+function stopVoice() {
+  try {
+    if (window.AndroidGuide && typeof window.AndroidGuide.stop === "function") {
+      window.AndroidGuide.stop();
+    }
+  } catch (e) {}
+}
+
+function updateClock() {
+  const cur = Math.min(totalSeconds, elapsedBefore(idx) + stepElapsed);
+  document.getElementById("timeLabel").textContent = fmt(cur) + " / " + fmt(totalSeconds);
+  document.getElementById("prog").style.width = ((cur / totalSeconds) * 100).toFixed(1) + "%";
 }
 
 function showStep(i) {
   idx = (i + steps.length) % steps.length;
+  stepElapsed = 0;
   const s = steps[idx];
   document.getElementById("stepTitle").textContent = s.title;
   document.getElementById("stepCount").textContent = `${idx + 1} / ${steps.length}`;
   document.getElementById("screen").innerHTML = s.render();
-  document.getElementById("prog").style.width = `${((idx + 1) / steps.length) * 100}%`;
-  renderDots();
+  updateClock();
+
   clearInterval(twTimer);
   const tw = document.getElementById("tw");
   const c1 = document.getElementById("c1");
@@ -143,29 +287,65 @@ function showStep(i) {
       tw.textContent = s.text.slice(0, ++k);
       if (k >= s.text.length) {
         clearInterval(twTimer);
-        if (c1) setTimeout(() => c1.classList.add("show"), 200);
+        if (c1) setTimeout(() => c1.classList.add("show"), 250);
       }
-    }, 65);
+    }, 70);
   } else if (c1) {
-    setTimeout(() => c1.classList.add("show"), 150);
+    setTimeout(() => c1.classList.add("show"), 200);
+  }
+
+  if (playing && voiceOn) {
+    speakStep(s.narration);
   }
 }
 
-function startAuto() {
+function startTimers() {
   clearInterval(timer);
-  if (playing) timer = setInterval(() => showStep(idx + 1), 5000);
+  clearInterval(tickTimer);
+  if (!playing) return;
+  tickTimer = setInterval(() => {
+    stepElapsed++;
+    updateClock();
+    if (stepElapsed >= steps[idx].dur) {
+      showStep(idx + 1);
+    }
+  }, 1000);
 }
 
-function nextStep() { showStep(idx + 1); startAuto(); }
-function prevStep() { showStep(idx - 1); startAuto(); }
+function nextStep() { stopVoice(); showStep(idx + 1); startTimers(); }
+function prevStep() { stopVoice(); showStep(idx - 1); startTimers(); }
+
 function togglePlay() {
   playing = !playing;
   document.getElementById("playBtn").textContent = playing ? "⏸ Pause" : "▶ Play";
-  startAuto();
+  if (playing) {
+    speakStep(steps[idx].narration);
+    startTimers();
+  } else {
+    stopVoice();
+    clearInterval(tickTimer);
+  }
+}
+
+function toggleVoice() {
+  voiceOn = !voiceOn;
+  const btn = document.getElementById("voiceBtn");
+  const st = document.getElementById("voiceStatus");
+  if (voiceOn) {
+    btn.className = "voice-on";
+    btn.textContent = "🔊 Voice";
+    st.textContent = "🔊 Voice Narration On";
+    if (playing) speakStep(steps[idx].narration);
+  } else {
+    btn.className = "voice-off";
+    btn.textContent = "🔇 Muted";
+    st.textContent = "🔇 Voice Muted";
+    stopVoice();
+  }
 }
 
 showStep(0);
-startAuto();
+startTimers();
 </script>
 </body>
 </html>

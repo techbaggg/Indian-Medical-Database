@@ -56,6 +56,7 @@ public class MainActivity extends Activity {
 
     // ---------------- Main Screen ----------------
     void showHome() {
+        askStopAudio();
         shell("Indian Medical Database"); setKind(0);
 
         // Header Branding with Logo
@@ -248,21 +249,38 @@ public class MainActivity extends Activity {
         return card;
     }
 
+    final class GuideVoiceBridge {
+        @android.webkit.JavascriptInterface
+        public void speak(final String text) {
+            postUi(() -> askSay(text));
+        }
+        @android.webkit.JavascriptInterface
+        public void stop() {
+            postUi(MainActivity.this::askStopAudio);
+        }
+    }
+
     void instructionVideoScreen() {
         shell("Instruction Video");
-        body.addView(tv("Interactive step-by-step guide to searching medicines, illnesses, prices, and using the Voice Assistant.", 14));
-        android.webkit.WebView wv = new android.webkit.WebView(this);
+        askWarmTts();
+        body.addView(tv("3.5-minute guided walkthrough with voice narration covering search, illness queries, 3-tab cards, and price comparisons.", 14));
+        final android.webkit.WebView wv = new android.webkit.WebView(this);
         android.webkit.WebSettings ws = wv.getSettings();
         ws.setJavaScriptEnabled(true);
         ws.setAllowFileAccess(true);
         wv.setBackgroundColor(Color.TRANSPARENT);
+        wv.addJavascriptInterface(new GuideVoiceBridge(), "AndroidGuide");
         wv.loadUrl("file:///android_asset/app_guide.html");
-        LinearLayout.LayoutParams wlp = new LinearLayout.LayoutParams(-1, dp(isPhone() ? 450 : 520));
+        LinearLayout.LayoutParams wlp = new LinearLayout.LayoutParams(-1, dp(isPhone() ? 470 : 540));
         wlp.setMargins(0, dp(8), 0, dp(10));
         body.addView(wv, wlp);
 
         Button back = secondaryBtn("Back to Main Screen");
-        back.setOnClickListener(v -> showHome());
+        back.setOnClickListener(v -> {
+            askStopAudio();
+            try { wv.loadUrl("about:blank"); wv.destroy(); } catch (Throwable ignored) { }
+            showHome();
+        });
         body.addView(back);
     }
 

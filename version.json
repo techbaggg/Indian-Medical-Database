@@ -1,8 +1,8 @@
 {
-  "latestVersionCode": 60,
+  "latestVersionCode": 61,
   "minRequiredVersionCode": 40,
-  "versionName": "1.8.39",
-  "updateMessage": "A new version of Indian Medical Database is available with multi-generic illness search (headache -> Dolo 650, Saridon, Combiflam, Disprin) and blockbuster OTC brands ranked #1.",
+  "versionName": "1.8.40",
+  "updateMessage": "A new version of Indian Medical Database is available with a 3.5-minute voice-narrated Instruction Video walkthrough.",
   "playStoreUrl": "https://play.google.com/store/apps/details?id=com.drgenz.meddb",
   "websiteUrl": "https://drgenz.info"
 }
