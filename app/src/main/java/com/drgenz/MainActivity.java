@@ -1100,7 +1100,8 @@ public class MainActivity extends Activity {
                 }
                 if (p != null) { double[] sn = PriceCatalog.sameName(this, p); same = (int) sn[0]; lo = sn[1]; hi = sn[2]; }
             } catch (Throwable ignored) { }
-            final MedCard.Card card = MedCard.build(name, rec, p, same, lo, hi, MED_DISCLAIMER, PriceLogic.PRICE_DISCLAIMER);
+            final List<ClinicalMonograph.Entry> monographs = ClinicalMonograph.lookupForMedicine(this, p != null ? p.comp : "", name);
+            final MedCard.Card card = MedCard.build(name, rec, p, same, lo, hi, MED_DISCLAIMER, PriceLogic.PRICE_DISCLAIMER, monographs);
             postUi(() -> { if (!isFinishing() && !isDestroyed()) medicineCard(card.title, card.screen, card.spoken); });
         });
     }

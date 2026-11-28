@@ -104,6 +104,11 @@ public final class MedCard {
      */
     public static Card build(String name, Map<String, String> rec, PriceItem p, int sameCount, double lo, double hi,
                              String medDisclaimer, String priceDisclaimer) {
+        return build(name, rec, p, sameCount, lo, hi, medDisclaimer, priceDisclaimer, null);
+    }
+
+    public static Card build(String name, Map<String, String> rec, PriceItem p, int sameCount, double lo, double hi,
+                             String medDisclaimer, String priceDisclaimer, List<ClinicalMonograph.Entry> monographs) {
         String title = p != null ? nz(p.name) : "";
         if (title.isEmpty()) title = nz(rec == null ? null : rec.get("name"));
         if (title.isEmpty()) title = nz(name);
@@ -142,12 +147,24 @@ public final class MedCard {
         if (!side.isEmpty()) {
             scr.append("\nSide effects: ").append(join(side)).append("\n");
             say.append(sentence("Common side effects include " + MedSpeech.list(speakAll(side, true))));
-        } else if (rec == null) {
-            scr.append("\nSide effects: not listed in the medicine catalogue for this exact brand.\n");
-            say.append("Side effects are not listed for this brand. ");
         } else {
-            scr.append("\nSide effects: not listed in this record; this does not mean there are none.\n");
-            say.append("No side effects are listed for this medicine in the database. ");
+            String fdaSide = "";
+            String fdaSideKey = "";
+            if (monographs != null) {
+                for (ClinicalMonograph.Entry m : monographs) {
+                    if (!m.sideEffects.isEmpty()) { fdaSide = m.sideEffects; fdaSideKey = tidyName(m.key); break; }
+                }
+            }
+            if (!fdaSide.isEmpty()) {
+                scr.append("\nSide effects (clinical reference for ").append(fdaSideKey).append("): ").append(fdaSide).append("\n");
+                say.append(sentence("Clinical reference side effects for " + MedSpeech.speakable(fdaSideKey) + " are shown on screen"));
+            } else if (rec == null) {
+                scr.append("\nSide effects: not listed in the medicine catalogue for this exact brand.\n");
+                say.append("Side effects are not listed for this brand. ");
+            } else {
+                scr.append("\nSide effects: not listed in this record; this does not mean there are none.\n");
+                say.append("No side effects are listed for this medicine in the database. ");
+            }
         }
 
         // ---- 4. classes, habit forming, substitutes
@@ -191,6 +208,25 @@ public final class MedCard {
             if (!ing.isEmpty()) {
                 scr.append("\nTip: search \"").append(ing).append("\" in the Indian Medical Database to see uses and side effects of that ingredient.\n");
                 say.append(sentence("To hear uses and side effects, search for " + MedSpeech.speakable(ing) + " in the Indian Medical Database"));
+            }
+        }
+
+        // ---- 6. supplemental clinical dose & safety reference (only adds missing clinical fields by active ingredient)
+        if (monographs != null && !monographs.isEmpty()) {
+            scr.append("\nClinical Dose & Safety Reference (by Active Ingredient)\n");
+            List<String> refNames = new ArrayList<>();
+            for (ClinicalMonograph.Entry m : monographs) {
+                if (m.dosage.isEmpty() && m.warnings.isEmpty() && m.safety.isEmpty() && m.interactions.isEmpty()) continue;
+                String label = tidyName(m.key);
+                refNames.add(MedSpeech.speakable(label));
+                scr.append("• ").append(label).append("\n");
+                if (!m.dosage.isEmpty()) scr.append("  Dosage & administration: ").append(m.dosage).append("\n");
+                if (!m.warnings.isEmpty()) scr.append("  Warnings & contraindications: ").append(m.warnings).append("\n");
+                if (!m.safety.isEmpty()) scr.append("  Pregnancy & population safety: ").append(m.safety).append("\n");
+                if (!m.interactions.isEmpty()) scr.append("  Drug interactions: ").append(m.interactions).append("\n");
+            }
+            if (!refNames.isEmpty()) {
+                say.append(sentence("Clinical dosage, warnings, and safety reference for " + MedSpeech.list(refNames) + " are shown on screen"));
             }
         }
 
