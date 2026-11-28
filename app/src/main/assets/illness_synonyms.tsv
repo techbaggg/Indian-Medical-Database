@@ -168,9 +168,9 @@ type 2 diabetes	metformin,glimepiride,dapagliflozin,empagliflozin	Diabetes & Blo
 sugar	metformin,glimepiride	Diabetes & Blood Sugar
 low blood sugar	dextrose	Hypoglycemia
 hypoglycemia	dextrose	Hypoglycemia
-thyroid	levothyroxine,carbimazole	Thyroid
-hypothyroidism	levothyroxine	Thyroid
-high tsh	levothyroxine	Thyroid
+thyroid	thyroxine,levothyroxine,carbimazole	Thyroid
+hypothyroidism	thyroxine,levothyroxine	Thyroid
+high tsh	thyroxine,levothyroxine	Thyroid
 hyperthyroidism	carbimazole,propylthiouracil	Thyroid
 low tsh	carbimazole	Thyroid
 pcos	norethisterone,myo-inositol,metformin	Hormones & PCOS
@@ -236,3 +236,7 @@ erectile dysfunction	sildenafil,tadalafil	Urology & Wellness
 premature ejaculation	dapoxetine,sildenafil	Urology & Wellness
 kidney stone	tamsulosin,potassium citrate	Kidney Stone
 renal colic	potassium citrate,tamsulosin,drotaverine	Kidney Stone
+increase hemoglobin	ferrous ascorbate,folic acid,methylcobalamin	Anemia & Low Hemoglobin
+hemoglobin	ferrous ascorbate,folic acid,methylcobalamin	Anemia & Low Hemoglobin
+cough and cold	cetirizine,levocetirizine,dextromethorphan,ambroxol,paracetamol	Cold & Cough
+cold and cough	cetirizine,levocetirizine,dextromethorphan,ambroxol,paracetamol	Cold & Cough

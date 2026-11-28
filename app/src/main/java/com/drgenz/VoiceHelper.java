@@ -70,6 +70,8 @@ public final class VoiceHelper {
         ENGLISH_SYNONYM_MAP.put("tylenol", "paracetamol");
         ENGLISH_SYNONYM_MAP.put("albuterol", "salbutamol");
         ENGLISH_SYNONYM_MAP.put("amoxicillin", "amoxycillin");     // Indian TSVs use 'y'
+        ENGLISH_SYNONYM_MAP.put("frusemide", "furosemide");        // Indian TSVs use 'furosemide'
+        ENGLISH_SYNONYM_MAP.put("lignocaine", "lidocaine");        // Indian TSVs use 'lidocaine'
         ENGLISH_SYNONYM_MAP.put("amoxicilina", "amoxycillin");
         ENGLISH_SYNONYM_MAP.put("amoxicilline", "amoxycillin");
         ENGLISH_SYNONYM_MAP.put("ibuprofeno", "ibuprofen");
@@ -119,6 +121,101 @@ public final class VoiceHelper {
     }
 
     private VoiceHelper() {}
+
+    private static final Map<String, String> SALT_ALIASES = new HashMap<>(32);
+    static {
+        SALT_ALIASES.put("acetaminophen", "paracetamol");
+        SALT_ALIASES.put("tylenol", "paracetamol");
+        SALT_ALIASES.put("albuterol", "salbutamol");
+        SALT_ALIASES.put("amoxicillin", "amoxycillin");
+        SALT_ALIASES.put("frusemide", "furosemide");
+        SALT_ALIASES.put("lignocaine", "lidocaine");
+        SALT_ALIASES.put("amoxicilina", "amoxycillin");
+        SALT_ALIASES.put("amoxicilline", "amoxycillin");
+        SALT_ALIASES.put("ibuprofeno", "ibuprofen");
+        SALT_ALIASES.put("ibuprofene", "ibuprofen");
+        SALT_ALIASES.put("azitromicina", "azithromycin");
+        SALT_ALIASES.put("azithromycine", "azithromycin");
+        SALT_ALIASES.put("omeprazol", "omeprazole");
+        SALT_ALIASES.put("pantoprazol", "pantoprazole");
+        SALT_ALIASES.put("metformina", "metformin");
+        SALT_ALIASES.put("metformine", "metformin");
+        SALT_ALIASES.put("parasetamol", "paracetamol");
+        SALT_ALIASES.put("paratsetamol", "paracetamol");
+    }
+
+    /**
+     * Converts spoken strength/number phrases into digits so voice/type queries like
+     * "dolo six fifty", "pan forty", "augmentin six twenty five", "ecosprin seventy five"
+     * match Indian brand strengths cleanly.
+     */
+    public static String convertSpokenNumbers(String s) {
+        if (s == null || s.isEmpty()) return "";
+        String out = s;
+        // Multi-word strength numbers first
+        out = out.replaceAll("\\bsix\\s+twenty\\s+five\\b", "625")
+                 .replaceAll("\\bsix\\s+fifty\\b", "650")
+                 .replaceAll("\\bfive\\s+hundred\\b", "500")
+                 .replaceAll("\\bfour\\s+hundred\\b", "400")
+                 .replaceAll("\\bthree\\s+hundred\\b", "300")
+                 .replaceAll("\\btwo\\s+fifty\\b", "250")
+                 .replaceAll("\\btwo\\s+hundred\\b", "200")
+                 .replaceAll("\\bone\\s+fifty\\b", "150")
+                 .replaceAll("\\bone\\s+twenty\\b", "120")
+                 .replaceAll("\\bone\\s+hundred\\b", "100")
+                 .replaceAll("\\bseventy\\s+five\\b", "75")
+                 .replaceAll("\\btwenty\\s+five\\b", "25")
+                 .replaceAll("\\bthirty\\s+five\\b", "35")
+                 .replaceAll("\\bforty\\s+five\\b", "45")
+                 .replaceAll("\\bsixty\\s+five\\b", "65")
+                 .replaceAll("\\bninety\\b", "90")
+                 .replaceAll("\\beighty\\b", "80")
+                 .replaceAll("\\bseventy\\b", "70")
+                 .replaceAll("\\bsixty\\b", "60")
+                 .replaceAll("\\bfifty\\b", "50")
+                 .replaceAll("\\bforty\\b", "40")
+                 .replaceAll("\\bthirty\\b", "30")
+                 .replaceAll("\\btwenty\\b", "20")
+                 .replaceAll("\\bten\\b", "10")
+                 .replaceAll("\\bfive\\b", "5");
+        return out.replaceAll("\\s+", " ").trim();
+    }
+
+    /**
+     * Shared query normalizer for BOTH Type-and-Search and Voice Search:
+     * strips accents, fixes split symptom words, converts spoken strength numbers,
+     * and maps international/British salt spellings without collapsing English illness keywords.
+     */
+    public static String normalizeSearchQuery(String raw) {
+        if (raw == null) return "";
+        String nfkd = Normalizer.normalize(raw, Normalizer.Form.NFKD);
+        StringBuilder sb = new StringBuilder(nfkd.length());
+        for (int i = 0; i < nfkd.length(); i++) {
+            char ch = nfkd.charAt(i);
+            if (ch <= 127) sb.append(ch);
+        }
+        String cleaned = sb.toString().toLowerCase(Locale.ROOT)
+                .replaceAll("[^a-z0-9.+\\-\\s]", " ")
+                .replaceAll("\\s+", " ")
+                .trim();
+        cleaned = cleaned
+                .replace("head ache", "headache")
+                .replace("stomach ache", "stomachache")
+                .replace("tooth ache", "toothache")
+                .replace("back ache", "backache")
+                .replace("heart burn", "heartburn")
+                .replace("ring worm", "ringworm");
+        cleaned = convertSpokenNumbers(cleaned);
+        if (cleaned.isEmpty()) return "";
+        String[] parts = cleaned.split(" ");
+        StringBuilder out = new StringBuilder();
+        for (String part : parts) {
+            String mappedPart = SALT_ALIASES.getOrDefault(part, part);
+            if (out.length() > 0) out.append(' ');
+            out.append(mappedPart);
+        }
+        return out.toString();
+    }
 
     /**
      * Checks if speech recognition service is available on this device.
@@ -312,6 +409,7 @@ public final class VoiceHelper {
                 .replaceAll("\\s+", " ")
                 .trim();
 
+        cleaned = convertSpokenNumbers(cleaned);
         if (cleaned.isEmpty()) return "";
 
         // Exact phrase match in synonym dictionary

@@ -336,18 +336,26 @@ public class MainActivity extends Activity {
 
         final Runnable load = () -> {
             list.removeAllViews();
-            String query = q.getText().toString().trim();
+            String rawQuery = q.getText().toString().trim();
+            if (rawQuery.length() < 3) { list.addView(tv("Enter at least 3 letters.", 15)); return; }
+            String query = VoiceHelper.normalizeSearchQuery(rawQuery);
             if (query.length() < 3) { list.addView(tv("Enter at least 3 letters.", 15)); return; }
+            if (PriceQuery.looksLikePrice(query)) {
+                priceVoiceAnswer(query);
+                return;
+            }
             IllnessSynonyms.Match syn = IllnessSynonyms.lookup(this, query);
             if (syn != null) {
                 illnessSynonymSearch(syn, false);
                 return;
             }
+            final String term = medVoiceTerm(query);
+            final String searchTerm = term.length() >= 3 ? term : query;
             list.addView(tv("Searching Indian medicine catalogue…", 14));
-            catalogSearchAsync(query, 100, res -> {
+            catalogSearchAsync(searchTerm, 100, res -> {
                 priceExec.execute(() -> {
-                    final List<PriceItem> extra = PriceCatalog.searchAllSmart(this, query, "", 0, 5000, null);
-                    postUi(() -> { if (!isFinishing() && !isDestroyed()) showIndianList(list, query, res, extra); });
+                    final List<PriceItem> extra = PriceCatalog.searchAllSmart(this, searchTerm, "", 0, 5000, null);
+                    postUi(() -> { if (!isFinishing() && !isDestroyed()) showIndianList(list, searchTerm, res, extra); });
                 });
             });
         };
@@ -378,18 +386,30 @@ public class MainActivity extends Activity {
      * to choose from and then ONE details card (uses, composition, side effects, price).
      */
     void askQuestion(int db, String text) {
-        boolean money = PriceQuery.looksLikePrice(text);
+        String norm = VoiceHelper.normalizeSearchQuery(text);
+        if (norm.length() < 3) norm = nz(text).trim();
+        boolean money = PriceQuery.looksLikePrice(norm);
         if (money) db = 3;
         medVoiceDb = db;
-        if (money) { priceVoiceAnswer(text); return; }
-        IllnessSynonyms.Match syn = IllnessSynonyms.lookup(this, text);
+        if (money) { priceVoiceAnswer(norm); return; }
+        IllnessSynonyms.Match syn = IllnessSynonyms.lookup(this, norm);
         if (syn != null && db != 3) {
             if (medVoiceBox != null) medVoiceBox.setText(syn.keyword);
             illnessSynonymSearch(syn, true);
             return;
         }
-        if (routeIllness(text, 0)) return;
-        if (db == 3) priceVoiceAnswer(text); else medicineVoiceAnswer(0, text);
+        String mapped = VoiceHelper.mapAndClean(norm);
+        if (!mapped.equals(norm) && db != 3) {
+            IllnessSynonyms.Match synMapped = IllnessSynonyms.lookup(this, mapped);
+            if (synMapped != null) {
+                if (medVoiceBox != null) medVoiceBox.setText(synMapped.keyword);
+                illnessSynonymSearch(synMapped, true);
+                return;
+            }
+        }
+        if (routeIllness(norm, 0)) return;
+        if (db == 3) priceVoiceAnswer(mapped.isEmpty() ? norm : mapped);
+        else medicineVoiceAnswer(0, mapped.isEmpty() ? norm : mapped);
     }
 
     void illnessSynonymSearch(final IllnessSynonyms.Match syn, final boolean speak) {
@@ -1043,9 +1063,10 @@ public class MainActivity extends Activity {
         if (code == RESULT_OK && data != null) {
             ArrayList<String> values = data.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS);
             if (values != null && !values.isEmpty()) {
-                voiceCandidates = VoiceHelper.normalizeSpokenCandidatesForDb(values);
-                if (!voiceCandidates.isEmpty()) {
-                    handleRecognizedVoice(voiceCandidates.get(0));
+                voiceCandidates = new ArrayList<>(values);
+                String primary = VoiceHelper.normalizeSearchQuery(values.get(0));
+                if (!primary.isEmpty()) {
+                    handleRecognizedVoice(primary);
                     return;
                 }
             }
@@ -1722,6 +1743,7 @@ public class MainActivity extends Activity {
         final AlertDialog wait = new AlertDialog.Builder(this).setTitle("Cheaper options")
                 .setMessage("Finding alternatives with identical composition…")
                 .setNegativeButton("Cancel", (d, w) -> cancel.set(true)).setOnCancelListener(d -> cancel.set(true)).create();
+        wait.setCanceledOnTouchOutside(false);
         wait.show();
         priceExec.execute(() -> {
             final PriceLogic.CheaperFinder f = PriceCatalog.cheaper(this, ref, cancel);

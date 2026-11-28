@@ -111,21 +111,28 @@ public final class PriceLogic {
         private final String qn; private final List<String> toks; private final String form; private final double maxPrice;
         private final boolean alsoComp; private final int cap;
         private final List<PriceItem> found = new ArrayList<>();
+        private final List<PriceItem> priorityFound = new ArrayList<>();
         public Collector(String query, String form, double maxPrice, boolean alsoComp, int cap) {
             this.qn = norm(query); this.toks = tokens(query); this.form = form == null ? "" : form;
             this.maxPrice = maxPrice; this.alsoComp = alsoComp; this.cap = cap;
         }
         public void offer(PriceItem it) {
-            if (found.size() >= cap) return;
+            boolean isPriority = BrandTierRanker.getBrandTier(it.key) <= 5;
+            if (found.size() >= cap && (!isPriority || priorityFound.size() >= 500)) return;
             if (maxPrice > 0 && it.mrp > maxPrice) return;
             if (!formMatches(it, form)) return;
-            if (matches(it, toks, alsoComp)) found.add(it);
+            if (matches(it, toks, alsoComp)) {
+                if (found.size() < cap) found.add(it);
+                else if (isPriority) priorityFound.add(it);
+            }
         }
         public boolean full() { return found.size() >= cap; }
         /** Tablets and capsules first; then best match with BrandTierRanker (top selling brands & companies first). */
         public List<PriceItem> results() {
             final String q = qn;
-            List<PriceItem> r = new ArrayList<>(found);
+            List<PriceItem> r = new ArrayList<>(found.size() + priorityFound.size());
+            r.addAll(found);
+            r.addAll(priorityFound);
             BrandTierRanker.sort(r, q);
             return r;
         }
