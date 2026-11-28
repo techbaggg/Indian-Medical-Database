@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Health &amp; Safety Tips - 5 Minute Voice Guide</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: #F8FAFC; color: #17324D; padding: 8px; display: flex; flex-direction: column; align-items: center; }
+  .player { width: 100%; max-width: 460px; background: #FFFFFF; border-radius: 16px; border: 1px solid #CBD5E1; box-shadow: 0 6px 18px rgba(18,58,99,0.12); overflow: hidden; }
+  .stage-header { background: #9A3412; color: #FFFFFF; padding: 11px 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .stage-header h2 { font-size: 14px; font-weight: 700; flex: 1; }
+  .badge { background: rgba(255,255,255,0.2); padding: 3px 9px; border-radius: 99px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+  .time-row { background: #7C2D12; color: #FED7AA; padding: 5px 14px; font-size: 11px; display: flex; justify-content: space-between; align-items: center; }
+  .progress-wrap { height: 5px; background: #E2E8F0; width: 100%; }
+  .progress-bar { height: 100%; background: #D97706; width: 0%; transition: width 0.3s linear; }
+  .screen { background: #F8FAFC; padding: 14px; min-height: 235px; display: flex; flex-direction: column; justify-content: space-between; }
+  .card { background: #FFFFFF; border: 1px solid #DCE5EF; border-radius: 12px; padding: 12px; box-shadow: 0 2px 6px rgba(15,23,42,0.06); }
+  .card-title { font-size: 15px; font-weight: 700; color: #123A63; margin-bottom: 6px; }
+  .card-sub { font-size: 12.5px; color: #0F172A; line-height: 1.45; }
+  .pill-row { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .pill { font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 8px; background: #E0F2FE; color: #0369A1; border: 1px solid #BAE6FD; }
+  .pill.green { background: #DCFCE7; color: #166534; border-color: #BBF7D0; }
+  .pill.red { background: #FEE2E2; color: #B91C1C; border-color: #FECACA; }
+  .pill.amber { background: #FEF3C7; color: #B45309; border-color: #FDE68A; }
+  .caption { background: #FFF7ED; border-left: 4px solid #9A3412; padding: 9px 11px; border-radius: 8px; font-size: 12px; color: #1E293B; line-height: 1.4; margin-top: 10px; }
+  .controls { display: flex; justify-content: space-between; align-items: center; padding: 10px; background: #FFFFFF; border-top: 1px solid #E2E8F0; gap: 8px; }
+  .controls button { flex: 1; background: #9A3412; color: #FFFFFF; border: none; border-radius: 10px; padding: 10px 12px; font-size: 13px; font-weight: 700; cursor: pointer; box-shadow: 0 2px 5px rgba(0,0,0,0.15); }
+  .controls button.voice-on { background: #047857; }
+  .controls button.voice-off { background: #64748B; }
+  .chapters { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 10px; background: #F1F5F9; border-top: 1px solid #E2E8F0; }
+  .chap-btn { background: #FFFFFF; color: #123A63; border: 1.5px solid #CBD5E1; border-radius: 10px; padding: 9px 8px; font-size: 11.5px; font-weight: 700; text-align: left; cursor: pointer; box-shadow: 0 2px 4px rgba(15,23,42,0.07); }
+  .chap-btn.active { background: #123A63; color: #FFFFFF; border-color: #123A63; }
+</style>
+</head>
+<body>
+<div class="player">
+  <div class="stage-header">
+    <h2 id="chapTitle">1. Food vs. Empty Stomach</h2>
+    <span class="badge" id="chapBadge">1 / 4</span>
+  </div>
+  <div class="time-row">
+    <span id="timeLabel">0:00 / 5:00</span>
+    <span id="voiceStatus">🔊 Voice Narration On</span>
+  </div>
+  <div class="progress-wrap"><div class="progress-bar" id="prog"></div></div>
+  <div class="screen" id="screen"></div>
+  <div class="controls">
+    <button id="playBtn" onclick="togglePlay()">⏸ PAUSE</button>
+    <button id="voiceBtn" class="voice-on" onclick="toggleVoice()">🔊 Voice On</button>
+  </div>
+  <div class="chapters">
+    <button class="chap-btn active" id="c0" onclick="jumpChapter(0)">0:00 Food vs. Empty Stomach</button>
+    <button class="chap-btn" id="c1" onclick="jumpChapter(1)">1:45 Overdose &amp; Timing</button>
+    <button class="chap-btn" id="c2" onclick="jumpChapter(2)">3:15 Stopping on Side Effects</button>
+    <button class="chap-btn" id="c3" onclick="jumpChapter(3)">4:30 Doctor &amp; Second Opinion</button>
+  </div>
+</div>
+
+<script>
+const chapters = [
+  {
+    start: 0, dur: 105,
+    title: "1. Food vs. Empty Stomach",
+    narration: "Chapter one: Before food versus after food. Some medicines, such as thyroid tablets like Thyronorm and acidity capsules like Pantoprazole, must be taken on an empty stomach thirty to forty-five minutes before breakfast so your body absorbs them properly. In contrast, painkillers like Ibuprofen or Diclofenac, and antibiotics like Augmentin, should be taken after food to protect your stomach lining from irritation.",
+    render: () => `
+      <div class="card">
+        <div class="card-title">🍽️ Timing Medicines with Meals</div>
+        <div class="card-sub">Food changes how well a medicine is absorbed and how gently it sits in your stomach.</div>
+        <div class="pill-row">
+          <span class="pill">Empty Stomach: Thyronorm, Pan 40</span>
+          <span class="pill green">After Food: Ibuprofen, Augmentin</span>
+        </div>
+      </div>
+      <div class="caption">Take thyroid and PPI acidity tablets 30–45 minutes before breakfast. Take painkillers and antibiotics after a meal.</div>`
+  },
+  {
+    start: 105, dur: 90,
+    title: "2. Overdose & Timing",
+    narration: "Chapter two: Never exceed prescribed doses. If you miss a dose, never double the next dose to catch up. Watch out for hidden duplicate salts across different brand names. For example, taking Dolo 650 together with Combiflam or Sinarest can accidentally double your Paracetamol intake and cause serious liver toxicity.",
+    render: () => `
+      <div class="card">
+        <div class="card-title">⚠️ Hidden Duplicate Salts &amp; Overdose</div>
+        <div class="card-sub">Never double a missed dose, and always check the active salt composition before combining brands.</div>
+        <div class="pill-row">
+          <span class="pill red">Dolo 650 + Combiflam = Double Paracetamol</span>
+          <span class="pill amber">Risk: Liver Toxicity</span>
+        </div>
+      </div>
+      <div class="caption">Always inspect the salt composition line on every medicine card so two brands do not duplicate the same ingredient.</div>`
+  },
+  {
+    start: 195, dur: 75,
+    title: "3. Stopping on Side Effects",
+    narration: "Chapter three: Stop immediately on severe adverse reactions. If you notice a sudden skin rash, swelling of the face or lips, difficulty breathing, severe dizziness, or unusual bleeding, stop taking the medicine right away and seek urgent medical care, even if the medicine was prescribed by a doctor.",
+    render: () => `
+      <div class="card">
+        <div class="card-title">🚨 When to Stop &amp; Seek Urgent Care</div>
+        <div class="card-sub">Allergic and severe reactions require immediate medical attention—even with a prescription.</div>
+        <div class="pill-row">
+          <span class="pill red">Skin Rash / Swelling</span>
+          <span class="pill red">Breathing Difficulty</span>
+          <span class="pill amber">Severe Dizziness / Bleeding</span>
+        </div>
+      </div>
+      <div class="caption">Stop the suspected medicine immediately and contact a doctor or emergency clinic if warning signs appear.</div>`
+  },
+  {
+    start: 270, dur: 30,
+    title: "4. Doctor & Second Opinion",
+    narration: "Chapter four: Always consult a registered physician and seek a second opinion when needed. This database is an educational reference, not a prescription tool. Never start or stop blood pressure, diabetes, or heart medicines without your doctor's advice, and get a second opinion if symptoms persist.",
+    render: () => `
+      <div class="card">
+        <div class="card-title">🩺 Physician Guidance &amp; Second Opinion</div>
+        <div class="card-sub">Use this app as an educational reference alongside a qualified doctor's care.</div>
+        <div class="pill-row">
+          <span class="pill">Chronic Meds: BP, Diabetes, Heart</span>
+          <span class="pill green">Second Opinion if Unclear</span>
+        </div>
+      </div>
+      <div class="caption">Check expiry dates, keep medicines away from heat and moisture, and store safely out of children's reach.</div>`
+  }
+];
+
+const totalSec = 300;
+let idx = 0, secInChap = 0, playing = true, voiceOn = true, timer = null;
+
+function fmt(s) {
+  const m = Math.floor(s / 60), r = Math.floor(s % 60);
+  return m + ":" + (r < 10 ? "0" : "") + r;
+}
+
+function speak(text) {
+  if (!voiceOn || !playing) return;
+  try {
+    if (window.AndroidGuide && window.AndroidGuide.speak) {
+      window.AndroidGuide.speak(text);
+    }
+  } catch (e) {}
+}
+
+function stopSpeech() {
+  try {
+    if (window.AndroidGuide && window.AndroidGuide.stop) {
+      window.AndroidGuide.stop();
+    }
+  } catch (e) {}
+}
+
+function renderChapter(doSpeak) {
+  const c = chapters[idx];
+  document.getElementById("chapTitle").textContent = c.title;
+  document.getElementById("chapBadge").textContent = (idx + 1) + " / " + chapters.length;
+  document.getElementById("screen").innerHTML = c.render();
+  for (let i = 0; i < chapters.length; i++) {
+    document.getElementById("c" + i).className = "chap-btn" + (i === idx ? " active" : "");
+  }
+  updateProgress();
+  if (doSpeak) speak(c.narration);
+}
+
+function updateProgress() {
+  const elapsed = chapters[idx].start + secInChap;
+  document.getElementById("timeLabel").textContent = fmt(elapsed) + " / " + fmt(totalSec);
+  document.getElementById("prog").style.width = Math.min(100, (elapsed / totalSec) * 100) + "%";
+}
+
+function tick() {
+  if (!playing) return;
+  secInChap++;
+  if (secInChap >= chapters[idx].dur) {
+    if (idx < chapters.length - 1) {
+      idx++;
+      secInChap = 0;
+      renderChapter(true);
+    } else {
+      playing = false;
+      document.getElementById("playBtn").textContent = "▶ PLAY";
+      stopSpeech();
+    }
+  } else {
+    updateProgress();
+  }
+}
+
+function jumpChapter(i) {
+  idx = i;
+  secInChap = 0;
+  stopSpeech();
+  playing = true;
+  document.getElementById("playBtn").textContent = "⏸ PAUSE";
+  renderChapter(true);
+}
+
+function togglePlay() {
+  playing = !playing;
+  document.getElementById("playBtn").textContent = playing ? "⏸ PAUSE" : "▶ PLAY";
+  if (playing) {
+    speak(chapters[idx].narration);
+  } else {
+    stopSpeech();
+  }
+}
+
+window.pauseGuide = function() {
+  if (playing) {
+    playing = false;
+    document.getElementById("playBtn").textContent = "▶ PLAY";
+  }
+  stopSpeech();
+};
+
+function toggleVoice() {
+  voiceOn = !voiceOn;
+  const vb = document.getElementById("voiceBtn");
+  vb.textContent = voiceOn ? "🔊 Voice On" : "🔇 Voice Off";
+  vb.className = voiceOn ? "voice-on" : "voice-off";
+  document.getElementById("voiceStatus").textContent = voiceOn ? "🔊 Voice Narration On" : "🔇 Voice Muted";
+  if (voiceOn && playing) speak(chapters[idx].narration);
+  else stopSpeech();
+}
+
+renderChapter(true);
+timer = setInterval(tick, 1000);
+</script>
+</body>
+</html>

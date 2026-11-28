@@ -1,8 +1,8 @@
 {
-  "latestVersionCode": 63,
+  "latestVersionCode": 64,
   "minRequiredVersionCode": 40,
-  "versionName": "1.8.42",
-  "updateMessage": "A new version of Indian Medical Database is available with unified Type & Voice search normalization, spoken number strength matching, expanded symptom synonyms, and top blockbuster brand ranking.",
+  "versionName": "1.8.43",
+  "updateMessage": "A new version of Indian Medical Database is available with an interactive Health & Safety Tips screen (chaptered voice-narrated guide + 5 offline safety cards).",
   "playStoreUrl": "https://play.google.com/store/apps/details?id=com.drgenz.meddb",
   "websiteUrl": "https://drgenz.info"
 }

@@ -125,14 +125,21 @@ public class MainActivity extends Activity {
         lpRow1.setMargins(0, 0, 0, dp(10));
         body.addView(row1, lpRow1);
 
-        // Help & About + Instruction Video Tiles
+        // Help & About + Health & Safety Tips Tiles (2-column row)
         int h2 = dp(isPhone() ? 88 : 100);
         LinearLayout row2 = new LinearLayout(this); row2.setOrientation(LinearLayout.HORIZONTAL); row2.setWeightSum(2f);
         row2.addView(menuTile("ℹ️", "Help & About", 0xFF00838F, 0xFFFFFFFF, v -> helpAndAboutScreen()), new LinearLayout.LayoutParams(0, h2, 1f));
-        row2.addView(menuTile("🎬", "Instruction Video", 0xFF1E3A8A, 0xFFFFFFFF, v -> instructionVideoScreen()), new LinearLayout.LayoutParams(0, h2, 1f));
+        row2.addView(menuTile("🛡️", "Health & Safety Tips", 0xFF9A3412, 0xFFFFFFFF, v -> safetyGuideScreen()), new LinearLayout.LayoutParams(0, h2, 1f));
         LinearLayout.LayoutParams lpRow2 = new LinearLayout.LayoutParams(-1, -2);
         lpRow2.setMargins(0, 0, 0, dp(10));
         body.addView(row2, lpRow2);
+
+        // Instruction Video Tile
+        LinearLayout row3 = new LinearLayout(this); row3.setOrientation(LinearLayout.HORIZONTAL);
+        row3.addView(menuTile("🎬", "Instruction Video (App Guide)", 0xFF1E3A8A, 0xFFFFFFFF, v -> instructionVideoScreen()), new LinearLayout.LayoutParams(-1, dp(isPhone() ? 76 : 86)));
+        LinearLayout.LayoutParams lpRow3 = new LinearLayout.LayoutParams(-1, -2);
+        lpRow3.setMargins(0, 0, 0, dp(10));
+        body.addView(row3, lpRow3);
 
         // Search By Capabilities
         body.addView(section("Search Features"));
@@ -285,11 +292,14 @@ public class MainActivity extends Activity {
         }
     }
 
+    android.webkit.WebView activeGuideWebView;
+
     void instructionVideoScreen() {
         shell("Instruction Video");
         askWarmTts();
         body.addView(tv("3.5-minute guided walkthrough with voice narration covering search, illness queries, 3-tab cards, and price comparisons.", 14));
         final android.webkit.WebView wv = new android.webkit.WebView(this);
+        activeGuideWebView = wv;
         android.webkit.WebSettings ws = wv.getSettings();
         ws.setJavaScriptEnabled(true);
         ws.setAllowFileAccess(true);
@@ -303,6 +313,105 @@ public class MainActivity extends Activity {
         Button back = secondaryBtn("Back to Main Screen");
         back.setOnClickListener(v -> {
             askStopAudio();
+            activeGuideWebView = null;
+            try { wv.loadUrl("about:blank"); wv.destroy(); } catch (Throwable ignored) { }
+            showHome();
+        });
+        body.addView(back);
+    }
+
+    void safetyGuideScreen() {
+        shell("Health & Safety Tips");
+        askWarmTts();
+        body.addView(tv("5-minute interactive patient safety guide & offline quick-read rules.", 14));
+
+        final android.webkit.WebView wv = new android.webkit.WebView(this);
+        activeGuideWebView = wv;
+        android.webkit.WebSettings ws = wv.getSettings();
+        ws.setJavaScriptEnabled(true);
+        ws.setAllowFileAccess(true);
+        wv.setBackgroundColor(Color.TRANSPARENT);
+        wv.addJavascriptInterface(new GuideVoiceBridge(), "AndroidGuide");
+        wv.loadUrl("file:///android_asset/safety_guide.html");
+        LinearLayout.LayoutParams wlp = new LinearLayout.LayoutParams(-1, dp(isPhone() ? 490 : 540));
+        wlp.setMargins(0, dp(6), 0, dp(12));
+        body.addView(wv, wlp);
+
+        // Quick-Read Offline Safety Cards header + Pause Voice / Read All bar
+        body.addView(section("Quick-Read Safety Cards (100% Offline)"));
+        final String[][] safetyCards = new String[][]{
+            {"1. Before Food vs. After Food",
+             "Take thyroid tablets (e.g., Thyronorm) and acidity PPIs (e.g., Pantoprazole) on an empty stomach 30–45 mins before breakfast for proper absorption. Take painkillers and antibiotics (Ibuprofen, Diclofenac, Augmentin) after food to prevent stomach irritation."},
+            {"2. Never Exceed Prescribed Doses",
+             "Never double a missed dose. Avoid combining multiple brands that share the same hidden active salt (for example, taking Dolo 650 alongside Combiflam or Sinarest can cause accidental Paracetamol overdose and liver toxicity)."},
+            {"3. Stop Immediately on Adverse Reactions",
+             "Discontinue the medicine immediately and seek urgent medical help if severe side effects appear—such as skin rash, facial or lip swelling, difficulty breathing, severe dizziness, or unusual bleeding—even if prescribed by a doctor."},
+            {"4. Consult a Physician & Seek a Second Opinion",
+             "This database is an educational reference, not a prescription tool. Always consult a registered medical practitioner before starting or stopping chronic medications (BP, diabetes, or cardiac drugs) and seek a second opinion whenever symptoms persist or diagnoses are unclear."},
+            {"5. Storage, Expiry & Children's Safety",
+             "Always check expiry dates before every dose, store medicines away from heat and bathroom moisture, and keep all syrups, drops, and tablets strictly out of children's reach."}
+        };
+
+        final StringBuilder allSpeech = new StringBuilder("Health and Safety Tips. ");
+        for (String[] sc : safetyCards) allSpeech.append(sc[0]).append(". ").append(sc[1]).append(" ");
+
+        LinearLayout voiceBar = new LinearLayout(this);
+        voiceBar.setOrientation(LinearLayout.HORIZONTAL);
+        voiceBar.setWeightSum(2f);
+        Button readAllBtn = styledBtn("🔊 Read All Rules", 0xFF047857);
+        Button pauseVoiceBtn = styledBtn("⏸ Pause Voice", 0xFF334155);
+        readAllBtn.setOnClickListener(v -> {
+            try { wv.evaluateJavascript("if(window.pauseGuide)pauseGuide();", null); } catch (Throwable ignored) { }
+            askSay(allSpeech.toString());
+        });
+        pauseVoiceBtn.setOnClickListener(v -> {
+            askStopAudio();
+            try { wv.evaluateJavascript("if(window.pauseGuide)pauseGuide();", null); } catch (Throwable ignored) { }
+        });
+        LinearLayout.LayoutParams vbLp1 = new LinearLayout.LayoutParams(0, -2, 1f); vbLp1.setMarginEnd(dp(6));
+        LinearLayout.LayoutParams vbLp2 = new LinearLayout.LayoutParams(0, -2, 1f); vbLp2.setMarginStart(dp(6));
+        voiceBar.addView(readAllBtn, vbLp1);
+        voiceBar.addView(pauseVoiceBtn, vbLp2);
+        LinearLayout.LayoutParams vbWrap = new LinearLayout.LayoutParams(-1, -2);
+        vbWrap.setMargins(0, dp(4), 0, dp(10));
+        body.addView(voiceBar, vbWrap);
+
+        for (final String[] sc : safetyCards) {
+            LinearLayout card = new LinearLayout(this);
+            card.setOrientation(LinearLayout.VERTICAL);
+            card.setPadding(dp(14), dp(12), dp(14), dp(12));
+            GradientDrawable bg = new GradientDrawable();
+            bg.setColor(Color.WHITE);
+            bg.setCornerRadius(dp(12));
+            bg.setStroke(dp(1), 0xFFCBD5E1);
+            card.setBackground(bg);
+            card.setElevation(dp(4));
+
+            TextView cTitle = tv(sc[0], 15);
+            cTitle.setTypeface(null, 1);
+            cTitle.setTextColor(0xFF9A3412);
+            card.addView(cTitle);
+
+            TextView cBody = tv(sc[1], 14);
+            cBody.setTextColor(0xFF1E293B);
+            cBody.setPadding(0, dp(4), 0, dp(8));
+            card.addView(cBody);
+
+            TextView speakCard = miniAction("🔊", "Read Aloud", v -> {
+                try { wv.evaluateJavascript("if(window.pauseGuide)pauseGuide();", null); } catch (Throwable ignored) { }
+                askSay(sc[0] + ". " + sc[1]);
+            });
+            card.addView(speakCard, new LinearLayout.LayoutParams(-2, -2));
+
+            LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(-1, -2);
+            clp.setMargins(dp(2), 0, dp(2), dp(10));
+            body.addView(card, clp);
+        }
+
+        Button back = secondaryBtn("Back to Main Screen");
+        back.setOnClickListener(v -> {
+            askStopAudio();
+            activeGuideWebView = null;
             try { wv.loadUrl("about:blank"); wv.destroy(); } catch (Throwable ignored) { }
             showHome();
         });
@@ -1078,7 +1187,7 @@ public class MainActivity extends Activity {
     }
 
     void shell(String name) {
-        screenKind = 1; priceBox = null; priceRun = null; priceList = null; medVoiceBox = null; medVoiceRun = null; medList = null; syncBack();
+        screenKind = 1; activeGuideWebView = null; priceBox = null; priceRun = null; priceList = null; medVoiceBox = null; medVoiceRun = null; medList = null; syncBack();
         root = new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL); root.setBackgroundColor(navy); root.setFocusableInTouchMode(true);
         LinearLayout head = new LinearLayout(this); head.setOrientation(LinearLayout.VERTICAL);
         head.setPadding(dp(8), dp(6), dp(8), dp(6)); head.setBackgroundColor(navy);
@@ -1908,6 +2017,14 @@ public class MainActivity extends Activity {
     }
 
     static String nz(String s) { return s == null ? "" : s.trim(); }
+
+    @Override protected void onPause() {
+        super.onPause();
+        if (activeGuideWebView != null) {
+            try { activeGuideWebView.evaluateJavascript("if(window.pauseGuide)pauseGuide();", null); } catch (Throwable ignored) { }
+        }
+        askStopAudio();
+    }
 
     @Override protected void onStop() {
         super.onStop(); cancelPleaseWaitSpeech(); askStopAudio();
