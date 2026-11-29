@@ -24,17 +24,22 @@ public final class MedCard {
 
     /** Text for the screen (3 tabs) and the sentences to read aloud. */
     public static final class Card {
-        public final String title, screen, spoken, safetyText, safetySpoken, pharmacologyText;
+        public final String title, screen, spoken, safetyText, safetySpoken, pharmacologyText, composition, comboWarning;
         Card(String title, String screen, String spoken) {
-            this(title, screen, spoken, "", "", "");
+            this(title, screen, spoken, "", "", "", "", "");
         }
         Card(String title, String screen, String spoken, String safetyText, String safetySpoken, String pharmacologyText) {
+            this(title, screen, spoken, safetyText, safetySpoken, pharmacologyText, "", "");
+        }
+        Card(String title, String screen, String spoken, String safetyText, String safetySpoken, String pharmacologyText, String composition, String comboWarning) {
             this.title = title;
             this.screen = screen;
             this.spoken = spoken;
             this.safetyText = safetyText;
             this.safetySpoken = safetySpoken;
             this.pharmacologyText = pharmacologyText;
+            this.composition = composition == null ? "" : composition;
+            this.comboWarning = comboWarning == null ? "" : comboWarning;
         }
     }
 
@@ -119,6 +124,11 @@ public final class MedCard {
 
     public static Card build(String name, Map<String, String> rec, PriceItem p, int sameCount, double lo, double hi,
                              String medDisclaimer, String priceDisclaimer, List<ClinicalMonograph.Entry> monographs) {
+        return build(name, rec, p, sameCount, lo, hi, medDisclaimer, priceDisclaimer, monographs, "");
+    }
+
+    public static Card build(String name, Map<String, String> rec, PriceItem p, int sameCount, double lo, double hi,
+                             String medDisclaimer, String priceDisclaimer, List<ClinicalMonograph.Entry> monographs, String comboWarning) {
         String title = p != null ? nz(p.name) : "";
         if (title.isEmpty()) title = nz(rec == null ? null : rec.get("name"));
         if (title.isEmpty()) title = nz(name);
@@ -294,8 +304,10 @@ public final class MedCard {
         if (pharmScr.length() > 0) {
             pharmScr.append(nz(medDisclaimer));
         }
+        String compStr = (p != null && !nz(p.comp).isEmpty()) ? p.comp : title;
         return new Card(title, scr.toString().trim(), say.toString().trim(),
-                safetyScr.toString().trim(), safetySay.toString().trim(), pharmScr.toString().trim());
+                safetyScr.toString().trim(), safetySay.toString().trim(), pharmScr.toString().trim(),
+                compStr, comboWarning);
     }
 
     /** The composition is already shown under "Chemical composition", so the price block does not repeat it. */

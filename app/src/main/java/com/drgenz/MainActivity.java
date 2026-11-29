@@ -134,9 +134,10 @@ public class MainActivity extends Activity {
         lpRow2.setMargins(0, 0, 0, dp(10));
         body.addView(row2, lpRow2);
 
-        // Instruction Video Tile
-        LinearLayout row3 = new LinearLayout(this); row3.setOrientation(LinearLayout.HORIZONTAL);
-        row3.addView(menuTile("🎬", "Instruction Video (App Guide)", 0xFF1E3A8A, 0xFFFFFFFF, v -> instructionVideoScreen()), new LinearLayout.LayoutParams(-1, dp(isPhone() ? 76 : 86)));
+        // Instruction Video + Check Contradictions Tiles (2-column row)
+        LinearLayout row3 = new LinearLayout(this); row3.setOrientation(LinearLayout.HORIZONTAL); row3.setWeightSum(2f);
+        row3.addView(menuTile("🎬", "Instruction Video", 0xFF1E3A8A, 0xFFFFFFFF, v -> instructionVideoScreen()), new LinearLayout.LayoutParams(0, h2, 1f));
+        row3.addView(menuTile("⚖️", "Check Contradictions", 0xFF7C2D12, 0xFFFFFFFF, v -> openContradictionsDialog("")), new LinearLayout.LayoutParams(0, h2, 1f));
         LinearLayout.LayoutParams lpRow3 = new LinearLayout.LayoutParams(-1, -2);
         lpRow3.setMargins(0, 0, 0, dp(10));
         body.addView(row3, lpRow3);
@@ -293,6 +294,109 @@ public class MainActivity extends Activity {
     }
 
     android.webkit.WebView activeGuideWebView;
+    EditText pendingVoiceTargetBox;
+
+    void openContradictionsDialog(String prefillMedA) {
+        askWarmTts();
+        ScrollView sv = new ScrollView(this);
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(dp(16), dp(12), dp(16), dp(12));
+        sv.addView(box);
+
+        box.addView(tv("Compare two brands or generic salts for CDSCO-banned FDCs, duplicate active ingredients, and major drug interactions.", 13));
+
+        LinearLayout rowA = new LinearLayout(this); rowA.setOrientation(LinearLayout.HORIZONTAL); rowA.setGravity(Gravity.CENTER_VERTICAL);
+        final EditText etA = input("Medicine A (Brand or Generic)");
+        if (prefillMedA != null && !prefillMedA.trim().isEmpty()) etA.setText(prefillMedA.trim());
+        ImageButton micA = new ImageButton(this);
+        micA.setImageResource(R.drawable.ic_mic); micA.setColorFilter(teal);
+        micA.setContentDescription("Speak Medicine A");
+        micA.setOnClickListener(v -> { pendingVoiceTargetBox = etA; startVoiceInput("Speak Medicine A"); });
+        rowA.addView(etA, new LinearLayout.LayoutParams(0, -2, 1f));
+        rowA.addView(micA, new LinearLayout.LayoutParams(dp(44), dp(44)));
+        box.addView(rowA);
+
+        LinearLayout rowB = new LinearLayout(this); rowB.setOrientation(LinearLayout.HORIZONTAL); rowB.setGravity(Gravity.CENTER_VERTICAL);
+        final EditText etB = input("Medicine B (Brand or Generic)");
+        ImageButton micB = new ImageButton(this);
+        micB.setImageResource(R.drawable.ic_mic); micB.setColorFilter(teal);
+        micB.setContentDescription("Speak Medicine B");
+        micB.setOnClickListener(v -> { pendingVoiceTargetBox = etB; startVoiceInput("Speak Medicine B"); });
+        rowB.addView(etB, new LinearLayout.LayoutParams(0, -2, 1f));
+        rowB.addView(micB, new LinearLayout.LayoutParams(dp(44), dp(44)));
+        LinearLayout.LayoutParams rowBLp = new LinearLayout.LayoutParams(-1, -2); rowBLp.setMargins(0, dp(8), 0, dp(8));
+        box.addView(rowB, rowBLp);
+
+        final Button checkBtn = styledBtn("Compare Medicine A & B", 0xFF9A3412);
+        box.addView(checkBtn);
+
+        final TextView tvResult = tv("", 13);
+        tvResult.setTypeface(null, 1);
+        tvResult.setPadding(dp(12), dp(12), dp(12), dp(12));
+        tvResult.setVisibility(View.GONE);
+        LinearLayout.LayoutParams resLp = new LinearLayout.LayoutParams(-1, -2);
+        resLp.setMargins(0, dp(12), 0, dp(4));
+        box.addView(tvResult, resLp);
+
+        checkBtn.setOnClickListener(v -> {
+            final String rawA = VoiceHelper.normalizeSearchQuery(etA.getText().toString());
+            final String rawB = VoiceHelper.normalizeSearchQuery(etB.getText().toString());
+            if (rawA.length() < 3 || rawB.length() < 3) {
+                toast("Enter at least 3 letters for both Medicine A and Medicine B.");
+                return;
+            }
+            tvResult.setVisibility(View.VISIBLE);
+            tvResult.setTextColor(0xFF1E293B);
+            GradientDrawable waitBg = new GradientDrawable();
+            waitBg.setColor(0xFFF1F5F9); waitBg.setCornerRadius(dp(10));
+            tvResult.setBackground(waitBg);
+            tvResult.setText("Checking active ingredients and banned combinations…");
+
+            priceExec.execute(() -> {
+                final String compA = resolveCompositionForChecker(rawA);
+                final String compB = resolveCompositionForChecker(rawB);
+                final BannedCombinations.PairResult res = BannedCombinations.checkPairContradiction(this, compA, compB);
+                final String header = "Medicine A: " + rawA + " (" + compA + ")\nMedicine B: " + rawB + " (" + compB + ")\n\n";
+                postUi(() -> {
+                    if (isFinishing() || isDestroyed()) return;
+                    GradientDrawable rBg = new GradientDrawable();
+                    rBg.setCornerRadius(dp(10));
+                    if (res.hasConflict) {
+                        rBg.setColor(0xFFFFF3CD);
+                        rBg.setStroke(dp(1), 0xFFD97706);
+                        tvResult.setTextColor(0xFF850000);
+                    } else {
+                        rBg.setColor(0xFFECFDF5);
+                        rBg.setStroke(dp(1), 0xFF047857);
+                        tvResult.setTextColor(0xFF065F46);
+                    }
+                    tvResult.setBackground(rBg);
+                    tvResult.setText(header + res.text);
+                    askSay(res.hasConflict ? "Contradiction or banned combination detected. " + res.text.replace("*", "") : "No banned combination found in local database.");
+                });
+            });
+        });
+
+        showDlg(new AlertDialog.Builder(this).setTitle("Check Contradictions").setView(sv).setPositiveButton("Close", null), false);
+    }
+
+    String resolveCompositionForChecker(String query) {
+        List<PriceItem> exact = PriceCatalog.search(this, query, "", 0, 50);
+        if (exact != null && !exact.isEmpty()) {
+            BrandTierRanker.sort(exact, query);
+            for (PriceItem it : exact) {
+                if (!nz(it.comp).isEmpty()) return it.comp;
+            }
+        }
+        List<PriceItem> smart = PriceCatalog.searchAllSmart(this, query, "", 0, 100, null);
+        if (smart != null && !smart.isEmpty()) {
+            for (PriceItem it : smart) {
+                if (it.key.contains(query) && !nz(it.comp).isEmpty()) return it.comp;
+            }
+        }
+        return query;
+    }
 
     void instructionVideoScreen() {
         shell("Instruction Video");
@@ -1077,6 +1181,31 @@ public class MainActivity extends Activity {
         bodyTv.setTextIsSelectable(true);
         bodyTv.setPadding(0, dp(4), 0, dp(8));
         contentBox.addView(bodyTv);
+
+        final TextView tvComboWarning = tv(card.comboWarning, 13);
+        tvComboWarning.setTypeface(null, 1);
+        tvComboWarning.setTextColor(0xFF850000);
+        tvComboWarning.setPadding(dp(10), dp(10), dp(10), dp(10));
+        GradientDrawable cwBg = new GradientDrawable();
+        cwBg.setColor(0xFFFFF3CD);
+        cwBg.setCornerRadius(dp(10));
+        cwBg.setStroke(dp(1), 0xFFD97706);
+        tvComboWarning.setBackground(cwBg);
+        LinearLayout.LayoutParams cwLp = new LinearLayout.LayoutParams(-1, -2);
+        cwLp.setMargins(0, dp(10), 0, dp(4));
+        tvComboWarning.setLayoutParams(cwLp);
+        tvComboWarning.setVisibility(card.comboWarning != null && !card.comboWarning.isEmpty() ? View.VISIBLE : View.GONE);
+        contentBox.addView(tvComboWarning);
+
+        Button compareBtn = styledBtn("⚖️ Compare with another drug", 0xFF7C2D12);
+        compareBtn.setTextSize(13);
+        compareBtn.setMinHeight(dp(40));
+        LinearLayout.LayoutParams cmpLp = new LinearLayout.LayoutParams(-1, -2);
+        cmpLp.setMargins(0, dp(8), 0, dp(4));
+        compareBtn.setLayoutParams(cmpLp);
+        compareBtn.setOnClickListener(v -> openContradictionsDialog(card.title));
+        contentBox.addView(compareBtn);
+
         sv.addView(contentBox);
 
         final boolean hasSafety = card.safetyText != null && !card.safetyText.isEmpty();
@@ -1403,13 +1532,20 @@ public class MainActivity extends Activity {
         if (code == RESULT_OK && data != null) {
             ArrayList<String> values = data.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS);
             if (values != null && !values.isEmpty()) {
-                voiceCandidates = new ArrayList<>(values);
                 String primary = VoiceHelper.normalizeSearchQuery(values.get(0));
+                if (pendingVoiceTargetBox != null) {
+                    EditText target = pendingVoiceTargetBox;
+                    pendingVoiceTargetBox = null;
+                    if (!primary.isEmpty()) target.setText(primary);
+                    return;
+                }
+                voiceCandidates = new ArrayList<>(values);
                 if (!primary.isEmpty()) {
                     handleRecognizedVoice(primary);
                     return;
                 }
             }
+            pendingVoiceTargetBox = null;
             toast("Nothing heard. Please try again, or type and search.");
             askSay("I did not catch that. Please try again, or type and search.");
         }
@@ -1688,8 +1824,10 @@ public class MainActivity extends Activity {
                 }
                 if (p != null) { double[] sn = PriceCatalog.sameName(this, p); same = (int) sn[0]; lo = sn[1]; hi = sn[2]; }
             } catch (Throwable ignored) { }
+            final String compSrc = (p != null && !nz(p.comp).isEmpty()) ? p.comp : name;
             final List<ClinicalMonograph.Entry> monographs = ClinicalMonograph.lookupForMedicine(this, p != null ? p.comp : "", name);
-            final MedCard.Card card = MedCard.build(name, rec, p, same, lo, hi, MED_DISCLAIMER, PriceLogic.PRICE_DISCLAIMER, monographs);
+            final String comboWarning = BannedCombinations.getComboWarningText(this, compSrc);
+            final MedCard.Card card = MedCard.build(name, rec, p, same, lo, hi, MED_DISCLAIMER, PriceLogic.PRICE_DISCLAIMER, monographs, comboWarning);
             postUi(() -> { if (!isFinishing() && !isDestroyed()) medicineCard(card); });
         });
     }

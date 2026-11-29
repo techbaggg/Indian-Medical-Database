@@ -1,0 +1,58 @@
+primary_salt	co_administered_salt	category	warning_reason
+amoxycillin	serratiopeptidase	CDSCO_BANNED_FDC	Banned under Section 26A (No therapeutic justification)
+amoxycillin	dicloxacillin	CDSCO_BANNED_FDC	Banned under Section 26A (Irrational antibiotic FDC)
+amoxycillin	tinidazole	CDSCO_BANNED_FDC	Banned under Section 26A (Irrational antimicrobial FDC)
+cefuroxime	serratiopeptidase	CDSCO_BANNED_FDC	Banned under Section 26A (No therapeutic justification)
+cefixime	azithromycin	CDSCO_BANNED_FDC	Banned under Section 26A (Irrational dual-antibiotic FDC)
+cefpodoxime	azithromycin	CDSCO_BANNED_FDC	Banned under Section 26A (Irrational dual-antibiotic FDC)
+cefadroxil	probenecid	CDSCO_BANNED_FDC	Banned under Section 26A (Prohibited FDC)
+ofloxacin	ornidazole	MAJOR_INTERACTION	Use only on strict prescription; risk of CNS/GI side effects
+ciprofloxacin	tinidazole	CDSCO_BANNED_FDC	Banned under Section 26A (Irrational antimicrobial FDC)
+paracetamol	lignocaine	CDSCO_BANNED_FDC	Banned under Section 26A (Prohibited FDC)
+paracetamol	lidocaine	CDSCO_BANNED_FDC	Banned under Section 26A (Prohibited FDC)
+dicyclomine	clidinium	CDSCO_BANNED_FDC	Banned under Section 26A (Prohibited anticholinergic FDC)
+paracetamol	nimesulide	CDSCO_BANNED_FDC	Banned under Section 26A (Increased hepatotoxicity risk)
+nimesulide	diclofenac	CDSCO_BANNED_FDC	Banned under Section 26A (Dual NSAID GI & liver toxicity)
+nimesulide	serratiopeptidase	CDSCO_BANNED_FDC	Banned under Section 26A (Prohibited FDC)
+aceclofenac	serratiopeptidase	CDSCO_BANNED_FDC	Banned under Section 26A (No added benefit; GI bleed risk)
+aceclofenac	rabeprazole	CDSCO_BANNED_FDC	Banned under Section 26A (Irrational NSAID-PPI FDC)
+diclofenac	serratiopeptidase	CDSCO_BANNED_FDC	Banned under Section 26A (Prohibited FDC)
+diclofenac	tramadol	CDSCO_BANNED_FDC	Banned under Section 26A (Prohibited analgesic FDC)
+metformin	pioglitazone	MAJOR_INTERACTION	Triple/fixed-dose combos require close glycemic & edema monitoring
+chlorpheniramine	codeine	CDSCO_BANNED_FDC	Banned under Section 26A (Prohibited cough syrup FDC)
+phenylephrine	chlorpheniramine	MAJOR_INTERACTION	Avoid in uncontrolled hypertension & children under 4 years
+clopidogrel	omeprazole	MAJOR_INTERACTION	Omeprazole reduces Clopidogrel antiplatelet activation
+clopidogrel	esomeprazole	MAJOR_INTERACTION	Esomeprazole reduces Clopidogrel antiplatelet activation
+warfarin	aspirin	MAJOR_INTERACTION	Severe bleeding risk (additive anticoagulant & antiplatelet effect)
+warfarin	ibuprofen	MAJOR_INTERACTION	Severe GI bleeding & elevated INR risk
+warfarin	diclofenac	MAJOR_INTERACTION	Severe GI bleeding & elevated INR risk
+warfarin	naproxen	MAJOR_INTERACTION	Severe GI bleeding & elevated INR risk
+warfarin	fluconazole	MAJOR_INTERACTION	Markedly increases Warfarin levels and bleeding risk
+sildenafil	nitroglycerin	MAJOR_INTERACTION	Life-threatening severe hypotension (drop in blood pressure)
+sildenafil	isosorbide dinitrate	MAJOR_INTERACTION	Life-threatening severe hypotension (drop in blood pressure)
+sildenafil	isosorbide mononitrate	MAJOR_INTERACTION	Life-threatening severe hypotension (drop in blood pressure)
+tadalafil	nitroglycerin	MAJOR_INTERACTION	Life-threatening severe hypotension (drop in blood pressure)
+tadalafil	isosorbide mononitrate	MAJOR_INTERACTION	Life-threatening severe hypotension (drop in blood pressure)
+methotrexate	ibuprofen	MAJOR_INTERACTION	NSAIDs reduce Methotrexate clearance, risking bone marrow toxicity
+methotrexate	diclofenac	MAJOR_INTERACTION	NSAIDs reduce Methotrexate clearance, risking bone marrow toxicity
+methotrexate	trimethoprim	MAJOR_INTERACTION	Additive folate antagonism and severe pancytopenia risk
+spironolactone	ramipril	MAJOR_INTERACTION	Risk of dangerous hyperkalemia (high blood potassium)
+spironolactone	enalapril	MAJOR_INTERACTION	Risk of dangerous hyperkalemia (high blood potassium)
+spironolactone	telmisartan	MAJOR_INTERACTION	Risk of hyperkalemia; monitor serum potassium & creatinine
+atorvastatin	clarithromycin	MAJOR_INTERACTION	Increased statin blood levels & rhabdomyolysis risk
+atorvastatin	itraconazole	MAJOR_INTERACTION	Increased statin blood levels & muscle toxicity risk
+simvastatin	clarithromycin	MAJOR_INTERACTION	Contraindicated; severe myopathy & rhabdomyolysis risk
+simvastatin	amlodipine	MAJOR_INTERACTION	Limit Simvastatin dose to 20mg daily with Amlodipine
+ciprofloxacin	tizanidine	MAJOR_INTERACTION	Contraindicated; severe hypotension and excessive sedation
+ciprofloxacin	theophylline	MAJOR_INTERACTION	Increases Theophylline toxicity (arrhythmias, seizures)
+digoxin	amiodarone	MAJOR_INTERACTION	Markedly raises Digoxin levels; risk of fatal arrhythmias
+digoxin	verapamil	MAJOR_INTERACTION	Raises Digoxin levels and slows AV heart conduction
+lithium	ibuprofen	MAJOR_INTERACTION	NSAIDs raise Lithium levels to toxic range
+lithium	diclofenac	MAJOR_INTERACTION	NSAIDs raise Lithium levels to toxic range
+tramadol	alprazolam	MAJOR_INTERACTION	Boxed warning: severe respiratory depression & sedation
+tramadol	fluoxetine	MAJOR_INTERACTION	Risk of serotonin syndrome and lowered seizure threshold
+tramadol	sertraline	MAJOR_INTERACTION	Risk of serotonin syndrome and lowered seizure threshold
+levothyroxine	calcium	MAJOR_INTERACTION	Separate by at least 4 hours; calcium blocks thyroid absorption
+thyroxine	calcium	MAJOR_INTERACTION	Separate by at least 4 hours; calcium blocks thyroid absorption
+levothyroxine	iron	MAJOR_INTERACTION	Separate by at least 4 hours; iron blocks thyroid absorption
+thyroxine	iron	MAJOR_INTERACTION	Separate by at least 4 hours; iron blocks thyroid absorption
