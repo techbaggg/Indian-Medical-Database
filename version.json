@@ -1,8 +1,8 @@
 {
-  "latestVersionCode": 65,
+  "latestVersionCode": 66,
   "minRequiredVersionCode": 40,
-  "versionName": "1.8.44",
-  "updateMessage": "A new version of Indian Medical Database is available, fixing automatic voice readout when opening medicine details cards.",
+  "versionName": "1.8.45",
+  "updateMessage": "A new version of Indian Medical Database is available with the complete 20-topic Health, Diet & Safe Medication Guide.",
   "playStoreUrl": "https://play.google.com/store/apps/details?id=com.drgenz.meddb",
   "websiteUrl": "https://drgenz.info"
 }
