@@ -323,7 +323,10 @@ public class MainActivity extends Activity {
     void safetyGuideScreen() {
         shell("Health & Safety Tips");
         askWarmTts();
-        body.addView(tv("5-minute interactive patient safety guide & 20 offline Health, Diet & Safe Medication cards for Indian households.", 14));
+
+        // Prominent Google Play-compliant Medical Disclaimer at the top
+        body.addView(medDisclaimerView());
+        body.addView(tv("Educational Reference Only: Diet, nutrition, lifestyle, and medicine information does not diagnose, cure, or replace a registered physician's advice.", 13));
 
         final android.webkit.WebView wv = new android.webkit.WebView(this);
         activeGuideWebView = wv;
@@ -333,103 +336,156 @@ public class MainActivity extends Activity {
         wv.setBackgroundColor(Color.TRANSPARENT);
         wv.addJavascriptInterface(new GuideVoiceBridge(), "AndroidGuide");
         wv.loadUrl("file:///android_asset/safety_guide.html");
-        LinearLayout.LayoutParams wlp = new LinearLayout.LayoutParams(-1, dp(isPhone() ? 490 : 540));
-        wlp.setMargins(0, dp(6), 0, dp(12));
+        LinearLayout.LayoutParams wlp = new LinearLayout.LayoutParams(-1, dp(isPhone() ? 470 : 520));
+        wlp.setMargins(0, dp(6), 0, dp(8));
+
+        final Button toggleVideoBtn = styledBtn("🎬 Hide 5-Min Video Guide", 0xFF7C2D12);
+        toggleVideoBtn.setOnClickListener(v -> {
+            if (wv.getVisibility() == View.VISIBLE) {
+                try { wv.evaluateJavascript("if(window.pauseGuide)pauseGuide();", null); } catch (Throwable ignored) { }
+                askStopAudio();
+                wv.setVisibility(View.GONE);
+                toggleVideoBtn.setText("🎬 Show 5-Min Video Guide");
+            } else {
+                wv.setVisibility(View.VISIBLE);
+                toggleVideoBtn.setText("🎬 Hide 5-Min Video Guide");
+            }
+        });
+        body.addView(toggleVideoBtn);
         body.addView(wv, wlp);
 
-        // 20-Topic Quick-Read Offline Guide (3 Parts)
-        body.addView(section("20-Topic Health, Diet & Safe Medication Guide (Offline)"));
-        final String[][][] safetyParts = new String[][][]{
-            {
-                {"Part 1: Safe Medication Habits (Tips 1–6)", ""},
-                {"1. Empty Stomach vs. After Food Timing",
-                 "Take acidity medicines (Pantoprazole, Rabeprazole, Omeprazole) and thyroid tablets (Levothyroxine) on an empty stomach 30–45 minutes before breakfast so they absorb properly, while painkillers (Ibuprofen, Diclofenac, Aceclofenac) and antibiotics (Augmentin, Azithromycin) should be taken after food to prevent gastritis."},
-                {"2. Avoid Accidental Double-Dosing & Hidden Duplicate Salts",
-                 "Never double your next dose if you forget a pill, and always check active ingredients before combining brands—for example, taking Dolo 650 alongside Combiflam or Sinarest stacks multiple doses of Paracetamol, risking liver overload."},
-                {"3. Stop Immediately on Severe Adverse Reactions",
-                 "Discontinue a medicine right away and seek urgent medical care if you develop skin rashes, itching, swelling of the lips or face, wheezing, severe dizziness, or unusual bleeding—even if the medicine was prescribed by a doctor."},
-                {"4. Never Stop Chronic Medications Abruptly",
-                 "Blood pressure, diabetes, thyroid, cardiac, and anti-seizure medicines control conditions rather than curing them; stopping them suddenly without a doctor's supervision can cause dangerous rebound spikes in BP, blood sugar, or seizures."},
-                {"5. Swallow Extended-Release & Enteric-Coated Tablets Whole",
-                 "Do not crush, split, or chew tablets labeled SR, XR, ER, CR, or EC (such as Metolar XR or Ecosprin), as breaking the coating releases the entire dose at once or irritates the stomach lining."},
-                {"6. Verify Expiry Dates, Storage & Child Safety",
-                 "Store medicines in a cool, dry place away from kitchen heat and bathroom humidity, mark the opening date on eye drops and liquid syrups (most expire 28 days after opening), and keep all medicines locked out of children's reach."}
-            },
-            {
-                {"Part 2: Indian Diet & Nutrition for Common Conditions (Tips 7–13)", ""},
-                {"7. Smart Carbohydrate Swaps for Blood Sugar Control",
-                 "Replace polished white rice, maida, and sugary beverages with high-fiber Indian whole grains such as jowar, bajra, ragi, whole wheat rotis, brown or hand-pounded rice, and sprouted pulses to prevent sharp post-meal glucose spikes."},
-                {"8. Hidden Sodium Control for High Blood Pressure",
-                 "High BP management requires cutting more than table salt—limit high-sodium Indian staples like pickles (achaar), papads, salted namkeen, packaged chutneys, and baking soda (meetha soda) used in cooking."},
-                {"9. Heart-Healthy Cooking Oils & Fats",
-                 "Avoid repeatedly reheated cooking oils and trans-fat-heavy vanaspati; use cold-pressed groundnut, mustard, sesame, or rice bran oil in moderation (3–4 teaspoons per person daily) alongside a small amount of pure ghee."},
-                {"10. Acidity, Gas & GERD Meal Habits",
-                 "Eat smaller, timely meals, avoid lying flat for at least 2 hours after dinner, and reduce late-evening tea or coffee, deep-fried snacks, and excess red chili; soothe mild acidity with plain buttermilk (chaas) or jeera water."},
-                {"11. Boosting Iron & Hemoglobin Naturally",
-                 "Pair plant-based iron sources (spinach, drumstick leaves/moringa, rajma, kala chana, dates, and roasted chana) with Vitamin C-rich foods like amla or lemon juice to triple iron absorption, and avoid drinking tea or coffee within 1 hour of meals."},
-                {"12. Thyroid & Supplement Spacing",
-                 "Keep at least a 4-hour gap between morning thyroid medication (Levothyroxine) and calcium tablets, iron supplements, antacids, or soy-heavy meals, which block thyroid hormone absorption."},
-                {"13. Protein Balance in Everyday Vegetarian Meals",
-                 "Ensure every main meal includes a clear protein source—such as dal, curd or paneer, sprouts, soya chunks, nuts, or eggs/fish—to preserve muscle mass, support immunity, and keep you full longer."}
-            },
-            {
-                {"Part 3: Daily Lifestyle, Hydration & Preventive Care (Tips 14–20)", ""},
-                {"14. Safe Hydration & Proper ORS Preparation",
-                 "Drink 2.5–3 liters of water daily (unless fluid-restricted by a heart or kidney specialist), and during fever, heatwaves, or loose motions, mix one full WHO ORS packet in 1 full liter of clean boiled or filtered water—never add extra sugar or salt, and discard unused solution after 24 hours."},
-                {"15. The 15-Minute Post-Meal Walk",
-                 "A brisk 15-to-20-minute walk after lunch and dinner naturally lowers post-meal blood sugar, improves digestion, reduces bloating, and supports healthy weight management without straining joints."},
-                {"16. Sunlight & Vitamin D / Bone Health",
-                 "Aim for 15–20 minutes of morning sunlight exposure on arms and face 3–4 times a week alongside calcium-rich foods (milk, curd, ragi, sesame seeds) to maintain strong bones and prevent Vitamin D deficiency."},
-                {"17. Restorative Sleep & Screen Hygiene",
-                 "Aim for 7–8 hours of regular sleep, keep a fixed wake-up time, and avoid bright mobile or TV screens 45 minutes before bed to support blood pressure regulation, hormone balance, and mental focus."},
-                {"18. Antibiotic Stewardship (Never Self-Medicate for Viral Fever)",
-                 "Antibiotics (Azithromycin, Amoxicillin, Cefixime) only kill bacteria—they do not cure viral colds, flu, or dengue; taking unprescribed antibiotics causes antibiotic resistance and harms gut health."},
-                {"19. Routine Preventive Health Checkups",
-                 "After age 30 (or earlier with family history), schedule an annual preventive checkup covering Blood Pressure, Fasting/PP Blood Sugar, HbA1c, Lipid Profile, Liver & Kidney Function, Thyroid (TSH), Vitamin B12, and Vitamin D."},
-                {"20. Consult a Registered Physician & Seek a Second Opinion",
-                 "Treat this app strictly as an educational reference—always consult a qualified doctor before starting, changing, or stopping any medicine, carry your complete list of current tablets and lab reports to every appointment, and never hesitate to take a second medical opinion when a diagnosis or surgery recommendation feels unclear."}
-            }
-        };
-
-        final StringBuilder allSpeech = new StringBuilder("Health, Diet and Safe Medication Guide. ");
-        for (String[][] part : safetyParts) {
-            for (int i = 1; i < part.length; i++) {
-                allSpeech.append(part[i][0]).append(". ").append(part[i][1]).append(" ");
-            }
+        // 4 Clean Filter Tabs (2x2 Grid so labels stay readable on all phones)
+        final Button tabSafety = styledBtn("🛡️ Medication Safety", 0xFF9A3412);
+        final Button tabNutrition = styledBtn("🥗 Nutrition & Diet", 0xFF64748B);
+        final Button tabLifestyle = styledBtn("🌿 Lifestyle & Checkups", 0xFF64748B);
+        final Button tabTools = styledBtn("🧮 Offline Tools", 0xFF64748B);
+        for (Button b : new Button[]{tabSafety, tabNutrition, tabLifestyle, tabTools}) {
+            b.setTextSize(13);
+            b.setMinHeight(dp(44));
         }
 
-        LinearLayout voiceBar = new LinearLayout(this);
-        voiceBar.setOrientation(LinearLayout.HORIZONTAL);
-        voiceBar.setWeightSum(2f);
-        Button readAllBtn = styledBtn("🔊 Read All 20 Tips", 0xFF047857);
-        Button pauseVoiceBtn = styledBtn("⏸ Pause Voice", 0xFF334155);
-        readAllBtn.setOnClickListener(v -> {
-            try { wv.evaluateJavascript("if(window.pauseGuide)pauseGuide();", null); } catch (Throwable ignored) { }
-            askSay(allSpeech.toString());
-        });
-        pauseVoiceBtn.setOnClickListener(v -> {
-            askStopAudio();
-            try { wv.evaluateJavascript("if(window.pauseGuide)pauseGuide();", null); } catch (Throwable ignored) { }
-        });
-        LinearLayout.LayoutParams vbLp1 = new LinearLayout.LayoutParams(0, -2, 1f); vbLp1.setMarginEnd(dp(6));
-        LinearLayout.LayoutParams vbLp2 = new LinearLayout.LayoutParams(0, -2, 1f); vbLp2.setMarginStart(dp(6));
-        voiceBar.addView(readAllBtn, vbLp1);
-        voiceBar.addView(pauseVoiceBtn, vbLp2);
-        LinearLayout.LayoutParams vbWrap = new LinearLayout.LayoutParams(-1, -2);
-        vbWrap.setMargins(0, dp(4), 0, dp(10));
-        body.addView(voiceBar, vbWrap);
+        LinearLayout tabRow1 = new LinearLayout(this); tabRow1.setOrientation(LinearLayout.HORIZONTAL); tabRow1.setWeightSum(2f);
+        LinearLayout.LayoutParams trLp1 = new LinearLayout.LayoutParams(0, -2, 1f); trLp1.setMarginEnd(dp(4));
+        LinearLayout.LayoutParams trLp2 = new LinearLayout.LayoutParams(0, -2, 1f); trLp2.setMarginStart(dp(4));
+        tabRow1.addView(tabSafety, trLp1);
+        tabRow1.addView(tabNutrition, trLp2);
+        LinearLayout.LayoutParams rowWrap1 = new LinearLayout.LayoutParams(-1, -2); rowWrap1.setMargins(0, dp(4), 0, dp(6));
+        body.addView(tabRow1, rowWrap1);
 
-        for (int pIdx = 0; pIdx < safetyParts.length; pIdx++) {
-            final String[][] part = safetyParts[pIdx];
-            final String partTitle = part[0][0];
-            final int accentColor = pIdx == 0 ? 0xFF9A3412 : (pIdx == 1 ? 0xFF047857 : 0xFF1E3A8A);
+        LinearLayout tabRow2 = new LinearLayout(this); tabRow2.setOrientation(LinearLayout.HORIZONTAL); tabRow2.setWeightSum(2f);
+        LinearLayout.LayoutParams trLp3 = new LinearLayout.LayoutParams(0, -2, 1f); trLp3.setMarginEnd(dp(4));
+        LinearLayout.LayoutParams trLp4 = new LinearLayout.LayoutParams(0, -2, 1f); trLp4.setMarginStart(dp(4));
+        tabRow2.addView(tabLifestyle, trLp3);
+        tabRow2.addView(tabTools, trLp4);
+        LinearLayout.LayoutParams rowWrap2 = new LinearLayout.LayoutParams(-1, -2); rowWrap2.setMargins(0, 0, 0, dp(10));
+        body.addView(tabRow2, rowWrap2);
 
-            TextView partHdr = section(partTitle);
-            partHdr.setTextColor(accentColor);
-            body.addView(partHdr);
+        final LinearLayout tabContent = new LinearLayout(this);
+        tabContent.setOrientation(LinearLayout.VERTICAL);
+        body.addView(tabContent);
 
-            for (int i = 1; i < part.length; i++) {
-                final String[] sc = part[i];
+        final String[][] medSafetyCards = new String[][]{
+            {"1. Empty Stomach vs. After Food Timing",
+             "Take acidity medicines (Pantoprazole, Rabeprazole, Omeprazole) and thyroid tablets (Levothyroxine / Thyronorm) on an empty stomach 30–45 minutes before breakfast so they absorb properly, while painkillers (Ibuprofen, Diclofenac, Aceclofenac) and antibiotics (Augmentin, Azithromycin) should be taken after food to prevent gastritis."},
+            {"2. Avoid Accidental Double-Dosing & Hidden Duplicate Salts",
+             "Never double your next dose if you forget a pill, and always check active ingredients before combining brands—for example, taking Dolo 650 alongside Combiflam or Sinarest stacks multiple doses of Paracetamol, risking liver overload."},
+            {"3. Stop Immediately on Severe Adverse Reactions",
+             "Discontinue a medicine right away and seek urgent medical care if you develop skin rashes, itching, swelling of the lips or face, wheezing, severe dizziness, or unusual bleeding—even if the medicine was prescribed by a doctor."},
+            {"4. Never Stop Chronic Medications Abruptly",
+             "Blood pressure, diabetes, thyroid, cardiac, and anti-seizure medicines control conditions rather than curing them; stopping them suddenly without a doctor's supervision can cause dangerous rebound spikes in BP, blood sugar, or seizures."},
+            {"5. Swallow Extended-Release & Enteric-Coated Tablets Whole",
+             "Do not crush, split, or chew tablets labeled SR, XR, ER, CR, or EC (such as Metolar XR or Ecosprin), as breaking the coating releases the entire dose at once or irritates the stomach lining."},
+            {"6. Verify Expiry Dates, Storage & Child Safety",
+             "Store medicines in a cool, dry place away from kitchen heat and bathroom humidity, mark the opening date on eye drops and liquid syrups (most expire 28 days after opening), and keep all medicines locked out of children's reach."},
+            {"7. Consult a Registered Physician & Seek a Second Opinion",
+             "Treat this app strictly as an educational reference—always consult a qualified doctor before starting, changing, or stopping any medicine, carry your complete list of current tablets and lab reports to every appointment, and seek a second opinion when a diagnosis or surgery recommendation feels unclear."}
+        };
+
+        final String[][] nutritionCards = new String[][]{
+            {"1. Diabetes & Blood Sugar Meal Swaps (With Metformin / Glimepiride)",
+             "Prefer high-fiber Indian whole grains (jowar, bajra, ragi, whole wheat rotis, hand-pounded/brown rice, methi, and sprouted pulses) over polished white rice, maida, fruit juices, and jaggery/sugar. Eat meals on time—especially if taking Glimepiride or insulin—to avoid sudden low blood sugar (hypoglycemia)."},
+            {"2. Hidden Sodium & Potassium for High BP (With Telmisartan / Amlodipine)",
+             "High BP management requires cutting more than table salt—limit high-sodium Indian staples like pickles (achaar), papads, salted namkeen, packaged chutneys, and baking soda (meetha soda). Add potassium-rich foods (coconut water, banana, spinach, dal) unless restricted by kidney disease."},
+            {"3. Thyroid & Anemia Spacing (With Levothyroxine / Iron / Calcium)",
+             "Keep at least a 4-hour gap between morning thyroid tablets (Thyronorm / Levothyroxine) and calcium, iron supplements, antacids, or chai/coffee. Pair plant-based iron (spinach, moringa, rajma, kala chana, dates) with Vitamin C (amla, lemon juice) to triple absorption, and avoid tea/coffee within 1 hour of meals."},
+            {"4. Acidity, Gas & GERD Meal Habits (With Pantoprazole / Rabeprazole)",
+             "Eat smaller, timely meals, avoid lying flat for at least 2 hours after dinner, and reduce late-evening chai/coffee, deep-fried snacks, and excess red chili; soothe mild acidity with plain buttermilk (chaas) or jeera water."},
+            {"5. Heart-Healthy Cooking Oils & Food-Medicine Interactions",
+             "Avoid repeatedly reheated oils and trans-fat-heavy vanaspati; use cold-pressed groundnut, mustard, sesame, or rice bran oil in moderation (3–4 teaspoons per person daily) alongside a small amount of pure ghee. Avoid grapefruit/citrus juice with certain statins (like Atorvastatin) unless cleared by your doctor."},
+            {"6. Protein Balance in Everyday Vegetarian Meals",
+             "Ensure every main meal includes a clear protein source—such as dal, curd or paneer, sprouts, soya chunks, nuts, or eggs/fish—to preserve muscle mass, support immunity, and stabilize post-meal energy."}
+        };
+
+        final String[][] lifestyleCards = new String[][]{
+            {"1. Safe Hydration & Proper WHO ORS Preparation",
+             "Drink 2.5–3 liters of water daily (unless fluid-restricted by a heart or kidney specialist). During summer heat, fever, or diarrhea, mix one full WHO ORS packet in 1 full liter of clean boiled or filtered water—never add extra sugar or salt, and discard unused solution after 24 hours."},
+            {"2. 20–30 Minute Post-Meal Walk & Desk Posture",
+             "A brisk 15-to-30-minute walk after lunch and dinner naturally blunts post-meal blood sugar spikes, aids digestion, and reduces bloating. Take short posture breaks every 45 minutes when working at a desk or phone to prevent neck and lower-back strain."},
+            {"3. Sunlight, Vitamin D & Restorative Sleep Hygiene",
+             "Aim for 15–20 minutes of morning sunlight on arms and face 3–4 times a week alongside calcium-rich foods (milk, curd, ragi, sesame seeds). Keep a fixed wake-up time, get 7–8 hours of sleep, and avoid bright screens 45 minutes before bed."},
+            {"4. Antibiotic Stewardship (Never Self-Medicate for Viral Fever)",
+             "Antibiotics (Azithromycin, Amoxicillin, Cefixime) only kill bacteria—they do not cure viral colds, flu, or dengue; taking unprescribed antibiotics causes resistance and harms gut health."},
+            {"5. Routine Annual Preventive Screenings (By Age)",
+             "After age 30 (or earlier with family history), ask your doctor about an annual checkup: Blood Pressure, Fasting/PP Blood Sugar, HbA1c, Lipid Profile, Liver & Kidney Function, Thyroid (TSH), Vitamin B12, and Vitamin D."},
+            {"6. Adult & Senior Vaccination Checklist (Consult Your Physician)",
+             "Ask your doctor which adult vaccines apply to you: annual Influenza (flu) shot, Pneumococcal vaccine (for seniors 60+ or people with diabetes/asthma/heart disease), Tetanus/Tdap booster every 10 years, and Hepatitis B."}
+        };
+
+        final Runnable addEmergencyCard = () -> {
+            LinearLayout em = new LinearLayout(this);
+            em.setOrientation(LinearLayout.VERTICAL);
+            em.setPadding(dp(14), dp(12), dp(14), dp(12));
+            GradientDrawable bg = new GradientDrawable();
+            bg.setColor(0xFFFEF2F2);
+            bg.setCornerRadius(dp(12));
+            bg.setStroke(dp(2), 0xFFB91C1C);
+            em.setBackground(bg);
+            em.setElevation(dp(5));
+            TextView et = tv("🚨 Emergency Red-Flag Symptoms — Seek Immediate Hospital Care", 15);
+            et.setTypeface(null, 1);
+            et.setTextColor(0xFF991B1B);
+            em.addView(et);
+            String emMsg = "Do NOT wait or self-medicate if anyone has: chest pain radiating to arm/jaw, sudden slurred speech or one-sided weakness, high fever with stiff neck or spreading rash, severe difficulty breathing, facial/throat swelling, or vomiting blood. Go to the nearest emergency hospital immediately.";
+            TextView eb = tv(emMsg, 14);
+            eb.setTextColor(0xFF7F1D1D);
+            eb.setPadding(0, dp(4), 0, dp(8));
+            em.addView(eb);
+            em.addView(miniAction("🔊", "Read Emergency Warning", v -> {
+                try { wv.evaluateJavascript("if(window.pauseGuide)pauseGuide();", null); } catch (Throwable ignored) { }
+                askSay("Emergency red flag symptoms. " + emMsg);
+            }), new LinearLayout.LayoutParams(-2, -2));
+            LinearLayout.LayoutParams elp = new LinearLayout.LayoutParams(-1, -2);
+            elp.setMargins(dp(2), dp(4), dp(2), dp(12));
+            tabContent.addView(em, elp);
+        };
+
+        final java.util.function.BiConsumer<String, String[][]> renderCardsTab = (headerText, cards) -> {
+            tabContent.removeAllViews();
+            final StringBuilder allSpeech = new StringBuilder(headerText).append(". ");
+            for (String[] sc : cards) allSpeech.append(sc[0]).append(". ").append(sc[1]).append(" ");
+
+            LinearLayout voiceBar = new LinearLayout(this);
+            voiceBar.setOrientation(LinearLayout.HORIZONTAL);
+            voiceBar.setWeightSum(2f);
+            Button readAllBtn = styledBtn("🔊 Read All in Tab", 0xFF047857);
+            Button pauseVoiceBtn = styledBtn("⏸ Pause Voice", 0xFF334155);
+            readAllBtn.setOnClickListener(v -> {
+                try { wv.evaluateJavascript("if(window.pauseGuide)pauseGuide();", null); } catch (Throwable ignored) { }
+                askSay(allSpeech.toString());
+            });
+            pauseVoiceBtn.setOnClickListener(v -> {
+                askStopAudio();
+                try { wv.evaluateJavascript("if(window.pauseGuide)pauseGuide();", null); } catch (Throwable ignored) { }
+            });
+            LinearLayout.LayoutParams vbLp1 = new LinearLayout.LayoutParams(0, -2, 1f); vbLp1.setMarginEnd(dp(6));
+            LinearLayout.LayoutParams vbLp2 = new LinearLayout.LayoutParams(0, -2, 1f); vbLp2.setMarginStart(dp(6));
+            voiceBar.addView(readAllBtn, vbLp1);
+            voiceBar.addView(pauseVoiceBtn, vbLp2);
+            LinearLayout.LayoutParams vbWrap = new LinearLayout.LayoutParams(-1, -2); vbWrap.setMargins(0, 0, 0, dp(10));
+            tabContent.addView(voiceBar, vbWrap);
+
+            tabContent.addView(section(headerText));
+            for (final String[] sc : cards) {
                 LinearLayout card = new LinearLayout(this);
                 card.setOrientation(LinearLayout.VERTICAL);
                 card.setPadding(dp(14), dp(12), dp(14), dp(12));
@@ -442,7 +498,7 @@ public class MainActivity extends Activity {
 
                 TextView cTitle = tv(sc[0], 15);
                 cTitle.setTypeface(null, 1);
-                cTitle.setTextColor(accentColor);
+                cTitle.setTextColor(0xFF123A63);
                 card.addView(cTitle);
 
                 TextView cBody = tv(sc[1], 14);
@@ -450,17 +506,130 @@ public class MainActivity extends Activity {
                 cBody.setPadding(0, dp(4), 0, dp(8));
                 card.addView(cBody);
 
-                TextView speakCard = miniAction("🔊", "Read Aloud", v -> {
+                card.addView(miniAction("🔊", "Read Aloud", v -> {
                     try { wv.evaluateJavascript("if(window.pauseGuide)pauseGuide();", null); } catch (Throwable ignored) { }
                     askSay(sc[0] + ". " + sc[1]);
-                });
-                card.addView(speakCard, new LinearLayout.LayoutParams(-2, -2));
+                }), new LinearLayout.LayoutParams(-2, -2));
 
                 LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(-1, -2);
                 clp.setMargins(dp(2), 0, dp(2), dp(10));
-                body.addView(card, clp);
+                tabContent.addView(card, clp);
             }
-        }
+            addEmergencyCard.run();
+        };
+
+        final Runnable renderToolsTab = () -> {
+            tabContent.removeAllViews();
+            tabContent.addView(section("1. Asian / Indian BMI & Ideal Weight Calculator"));
+            LinearLayout bmiCard = new LinearLayout(this);
+            bmiCard.setOrientation(LinearLayout.VERTICAL);
+            bmiCard.setPadding(dp(14), dp(12), dp(14), dp(12));
+            GradientDrawable bBg = new GradientDrawable();
+            bBg.setColor(Color.WHITE); bBg.setCornerRadius(dp(12)); bBg.setStroke(dp(1), 0xFFCBD5E1);
+            bmiCard.setBackground(bBg); bmiCard.setElevation(dp(4));
+            bmiCard.addView(tv("Uses Asian/Indian BMI cutoffs (Overweight ≥ 23.0, Obese ≥ 25.0). Enter height in cm OR feet + inches.", 13));
+
+            final EditText wtBox = input("Weight (kg), e.g. 68");
+            wtBox.setInputType(android.text.InputType.TYPE_CLASS_NUMBER | android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL);
+            bmiCard.addView(wtBox);
+
+            final EditText cmBox = input("Height in cm (e.g. 170) — OR leave blank & enter ft/in below");
+            cmBox.setInputType(android.text.InputType.TYPE_CLASS_NUMBER | android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL);
+            bmiCard.addView(cmBox);
+
+            LinearLayout ftRow = new LinearLayout(this); ftRow.setOrientation(LinearLayout.HORIZONTAL); ftRow.setWeightSum(2f);
+            final EditText ftBox = input("Feet (e.g. 5)");
+            ftBox.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
+            final EditText inBox = input("Inches (e.g. 7)");
+            inBox.setInputType(android.text.InputType.TYPE_CLASS_NUMBER | android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL);
+            LinearLayout.LayoutParams flp1 = new LinearLayout.LayoutParams(0, -2, 1f); flp1.setMarginEnd(dp(4));
+            LinearLayout.LayoutParams flp2 = new LinearLayout.LayoutParams(0, -2, 1f); flp2.setMarginStart(dp(4));
+            ftRow.addView(ftBox, flp1); ftRow.addView(inBox, flp2);
+            bmiCard.addView(ftRow);
+
+            final TextView bmiOut = tv("", 14);
+            bmiOut.setTypeface(null, 1);
+            bmiOut.setTextColor(0xFF123A63);
+            bmiOut.setPadding(0, dp(8), 0, dp(4));
+
+            Button calcBtn = styledBtn("Calculate Asian/Indian BMI", teal);
+            calcBtn.setOnClickListener(v -> {
+                try {
+                    double w = Double.parseDouble(wtBox.getText().toString().trim());
+                    double hCm;
+                    String cmStr = cmBox.getText().toString().trim();
+                    if (!cmStr.isEmpty()) {
+                        hCm = Double.parseDouble(cmStr);
+                    } else {
+                        double ft = ftBox.getText().toString().trim().isEmpty() ? 0 : Double.parseDouble(ftBox.getText().toString().trim());
+                        double inc = inBox.getText().toString().trim().isEmpty() ? 0 : Double.parseDouble(inBox.getText().toString().trim());
+                        hCm = HealthTools.feetInchesToCm(ft, inc);
+                    }
+                    HealthTools.BmiResult res = HealthTools.calculateAsianBmi(w, hCm);
+                    if (res == null) { toast("Enter valid weight (kg) and height."); return; }
+                    bmiOut.setText(res.summary());
+                    askSay(res.summary().replace("kg/m²", "kilograms per meter squared"));
+                } catch (NumberFormatException ex) {
+                    toast("Please enter valid numbers for weight and height.");
+                }
+            });
+            bmiCard.addView(calcBtn);
+            bmiCard.addView(bmiOut);
+            LinearLayout.LayoutParams bWrap = new LinearLayout.LayoutParams(-1, -2); bWrap.setMargins(dp(2), 0, dp(2), dp(12));
+            tabContent.addView(bmiCard, bWrap);
+
+            // 2. Daily Water & Medicine Checklist (persisted per day in SharedPreferences)
+            tabContent.addView(section("2. Daily Water & Medicine Checklist (Today)"));
+            LinearLayout chkCard = new LinearLayout(this);
+            chkCard.setOrientation(LinearLayout.VERTICAL);
+            chkCard.setPadding(dp(14), dp(12), dp(14), dp(12));
+            GradientDrawable cBg = new GradientDrawable();
+            cBg.setColor(Color.WHITE); cBg.setCornerRadius(dp(12)); cBg.setStroke(dp(1), 0xFFCBD5E1);
+            chkCard.setBackground(cBg); chkCard.setElevation(dp(4));
+            chkCard.addView(tv("Helps prevent double-dosing or skipped pills. Resets automatically each new day.", 13));
+
+            final android.content.SharedPreferences sp = getSharedPreferences("daily_health_chk", MODE_PRIVATE);
+            final String today = new java.text.SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(new java.util.Date());
+            if (!today.equals(sp.getString("date", ""))) {
+                sp.edit().clear().putString("date", today).apply();
+            }
+            final String[][] slots = new String[][]{
+                {"slot_empty", "☀️ Morning Empty Stomach (e.g., Thyronorm, Pan 40)"},
+                {"slot_bfast", "🍳 After Breakfast (Morning BP / Diabetes / Vitamins)"},
+                {"slot_lunch", "🍛 After Lunch (Afternoon Dose + 15-Min Walk)"},
+                {"slot_night", "🌙 Before Sleep (Night Dose, away from screens)"},
+                {"slot_water", "💧 Drank 8–10 Glasses of Water Today (2.5–3L)"}
+            };
+            for (final String[] sl : slots) {
+                android.widget.CheckBox cb = new android.widget.CheckBox(this);
+                cb.setText(sl[1]);
+                cb.setTextSize(14);
+                cb.setTextColor(0xFF1E293B);
+                cb.setPadding(dp(4), dp(8), dp(4), dp(8));
+                cb.setChecked(sp.getBoolean(sl[0], false));
+                cb.setOnCheckedChangeListener((buttonView, isChecked) -> sp.edit().putBoolean(sl[0], isChecked).apply());
+                chkCard.addView(cb);
+            }
+            LinearLayout.LayoutParams cWrap = new LinearLayout.LayoutParams(-1, -2); cWrap.setMargins(dp(2), 0, dp(2), dp(12));
+            tabContent.addView(chkCard, cWrap);
+
+            addEmergencyCard.run();
+        };
+
+        final java.util.function.BiConsumer<Button, Integer> activateTab = (activeBtn, color) -> {
+            applyBtnColor(tabSafety, tabSafety == activeBtn ? color : 0xFF64748B);
+            applyBtnColor(tabNutrition, tabNutrition == activeBtn ? color : 0xFF64748B);
+            applyBtnColor(tabLifestyle, tabLifestyle == activeBtn ? color : 0xFF64748B);
+            applyBtnColor(tabTools, tabTools == activeBtn ? color : 0xFF64748B);
+        };
+
+        tabSafety.setOnClickListener(v -> { activateTab.accept(tabSafety, 0xFF9A3412); renderCardsTab.accept("Safe Medication Habits & Food-Drug Timing", medSafetyCards); });
+        tabNutrition.setOnClickListener(v -> { activateTab.accept(tabNutrition, 0xFF047857); renderCardsTab.accept("Nutrition & Condition-Specific Diet (Indian Staples)", nutritionCards); });
+        tabLifestyle.setOnClickListener(v -> { activateTab.accept(tabLifestyle, 0xFF1E3A8A); renderCardsTab.accept("Daily Lifestyle, Hydration & Preventive Checkups", lifestyleCards); });
+        tabTools.setOnClickListener(v -> { activateTab.accept(tabTools, teal); renderToolsTab.run(); });
+
+        // Default initial tab: Medication Safety
+        renderCardsTab.accept("Safe Medication Habits & Food-Drug Timing", medSafetyCards);
 
         Button back = secondaryBtn("Back to Main Screen");
         back.setOnClickListener(v -> {

@@ -1,8 +1,8 @@
 {
-  "latestVersionCode": 66,
+  "latestVersionCode": 67,
   "minRequiredVersionCode": 40,
-  "versionName": "1.8.45",
-  "updateMessage": "A new version of Indian Medical Database is available with the complete 20-topic Health, Diet & Safe Medication Guide.",
+  "versionName": "1.8.46",
+  "updateMessage": "A new version of Indian Medical Database is available with the 4-tab Health & Safety Hub (Medication Safety, Nutrition & Condition-Specific Diet, Daily Lifestyle & Vaccines, Asian/Indian BMI Calculator, and Daily Medicine Checklist).",
   "playStoreUrl": "https://play.google.com/store/apps/details?id=com.drgenz.meddb",
   "websiteUrl": "https://drgenz.info"
 }
