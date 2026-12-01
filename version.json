@@ -1,8 +1,8 @@
 {
-  "latestVersionCode": 68,
+  "latestVersionCode": 69,
   "minRequiredVersionCode": 40,
-  "versionName": "1.8.47",
-  "updateMessage": "A new version of Indian Medical Database is available with CDSCO-banned FDC & drug-interaction warnings on medicine cards and a new Check Contradictions (Medicine A vs B) tool on the main screen.",
+  "versionName": "1.8.48",
+  "updateMessage": "A new version of Indian Medical Database is available with responsive auto-sizing home tiles and improved bottom navigation bar spacing on Android 15+.",
   "playStoreUrl": "https://play.google.com/store/apps/details?id=com.drgenz.meddb",
   "websiteUrl": "https://drgenz.info"
 }

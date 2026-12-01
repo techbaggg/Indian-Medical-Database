@@ -117,27 +117,25 @@ public class MainActivity extends Activity {
         body.addView(btnUpdateApp);
 
         // Two Primary Navigation Tiles: Indian Medical Database & Indian Medicine Prices
-        int h = dp(isPhone() ? 120 : 138);
-        LinearLayout row1 = new LinearLayout(this); row1.setOrientation(LinearLayout.HORIZONTAL); row1.setWeightSum(2f);
-        row1.addView(menuTile("🇮🇳", "Indian Medical Database", 0xFF00796B, 0xFFFFFFFF, v -> indianDatabaseSearch()), new LinearLayout.LayoutParams(0, h, 1f));
-        row1.addView(menuTile("💰", "Indian Medicine Prices", 0xFF2E7D32, 0xFFFFFFFF, v -> pricesScreen()), new LinearLayout.LayoutParams(0, h, 1f));
+        LinearLayout row1 = new LinearLayout(this); row1.setOrientation(LinearLayout.HORIZONTAL); row1.setWeightSum(2f); row1.setBaselineAligned(false);
+        row1.addView(menuTile("🇮🇳", "Indian Medical Database", 0xFF00796B, 0xFFFFFFFF, v -> indianDatabaseSearch()), new LinearLayout.LayoutParams(0, -1, 1f));
+        row1.addView(menuTile("💰", "Indian Medicine Prices", 0xFF2E7D32, 0xFFFFFFFF, v -> pricesScreen()), new LinearLayout.LayoutParams(0, -1, 1f));
         LinearLayout.LayoutParams lpRow1 = new LinearLayout.LayoutParams(-1, -2);
         lpRow1.setMargins(0, 0, 0, dp(10));
         body.addView(row1, lpRow1);
 
         // Help & About + Health & Safety Tips Tiles (2-column row)
-        int h2 = dp(isPhone() ? 88 : 100);
-        LinearLayout row2 = new LinearLayout(this); row2.setOrientation(LinearLayout.HORIZONTAL); row2.setWeightSum(2f);
-        row2.addView(menuTile("ℹ️", "Help & About", 0xFF00838F, 0xFFFFFFFF, v -> helpAndAboutScreen()), new LinearLayout.LayoutParams(0, h2, 1f));
-        row2.addView(menuTile("🛡️", "Health & Safety Tips", 0xFF9A3412, 0xFFFFFFFF, v -> safetyGuideScreen()), new LinearLayout.LayoutParams(0, h2, 1f));
+        LinearLayout row2 = new LinearLayout(this); row2.setOrientation(LinearLayout.HORIZONTAL); row2.setWeightSum(2f); row2.setBaselineAligned(false);
+        row2.addView(menuTile("ℹ️", "Help & About", 0xFF00838F, 0xFFFFFFFF, v -> helpAndAboutScreen()), new LinearLayout.LayoutParams(0, -1, 1f));
+        row2.addView(menuTile("🛡️", "Health & Safety Tips", 0xFF9A3412, 0xFFFFFFFF, v -> safetyGuideScreen()), new LinearLayout.LayoutParams(0, -1, 1f));
         LinearLayout.LayoutParams lpRow2 = new LinearLayout.LayoutParams(-1, -2);
         lpRow2.setMargins(0, 0, 0, dp(10));
         body.addView(row2, lpRow2);
 
         // Instruction Video + Check Contradictions Tiles (2-column row)
-        LinearLayout row3 = new LinearLayout(this); row3.setOrientation(LinearLayout.HORIZONTAL); row3.setWeightSum(2f);
-        row3.addView(menuTile("🎬", "Instruction Video", 0xFF1E3A8A, 0xFFFFFFFF, v -> instructionVideoScreen()), new LinearLayout.LayoutParams(0, h2, 1f));
-        row3.addView(menuTile("⚖️", "Check Contradictions", 0xFF7C2D12, 0xFFFFFFFF, v -> openContradictionsDialog("")), new LinearLayout.LayoutParams(0, h2, 1f));
+        LinearLayout row3 = new LinearLayout(this); row3.setOrientation(LinearLayout.HORIZONTAL); row3.setWeightSum(2f); row3.setBaselineAligned(false);
+        row3.addView(menuTile("🎬", "Instruction Video", 0xFF1E3A8A, 0xFFFFFFFF, v -> instructionVideoScreen()), new LinearLayout.LayoutParams(0, -1, 1f));
+        row3.addView(menuTile("⚖️", "Check Contradictions", 0xFF7C2D12, 0xFFFFFFFF, v -> openContradictionsDialog("")), new LinearLayout.LayoutParams(0, -1, 1f));
         LinearLayout.LayoutParams lpRow3 = new LinearLayout.LayoutParams(-1, -2);
         lpRow3.setMargins(0, 0, 0, dp(10));
         body.addView(row3, lpRow3);
@@ -1561,20 +1559,20 @@ public class MainActivity extends Activity {
         title = tv(name, 19); title.setTextColor(Color.WHITE); title.setTypeface(null, 1); title.setGravity(Gravity.CENTER);
         title.setPadding(dp(4), dp(8), dp(4), dp(8)); head.addView(title);
         root.addView(head);
-        ScrollView sv = new ScrollView(this); sv.setBackgroundColor(getColor(R.color.paper)); sv.setFillViewport(true);
-        body = new LinearLayout(this); body.setOrientation(LinearLayout.VERTICAL); body.setPadding(dp(14), dp(10), dp(14), dp(24));
+        ScrollView sv = new ScrollView(this); sv.setBackgroundColor(getColor(R.color.paper)); sv.setFillViewport(true); sv.setClipToPadding(false);
+        body = new LinearLayout(this); body.setOrientation(LinearLayout.VERTICAL); body.setPadding(dp(14), dp(10), dp(14), dp(36));
         body.setClipToPadding(false); body.setClipChildren(false);
         sv.addView(body);
         root.addView(sv, new LinearLayout.LayoutParams(-1, 0, 1));
-        
-        root.setOnApplyWindowInsetsListener((view, ins) -> {
-            if (Build.VERSION.SDK_INT >= 30) {
-                android.graphics.Insets bars = ins.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
-                android.graphics.Insets ime = ins.getInsets(WindowInsets.Type.ime());
-                view.setPadding(bars.left, bars.top, bars.right, Math.max(bars.bottom, ime.bottom));
-                return WindowInsets.CONSUMED;
-            }
-            return ins;
+
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(root, (view, windowInsets) -> {
+            androidx.core.graphics.Insets bars = windowInsets.getInsets(
+                    androidx.core.view.WindowInsetsCompat.Type.systemBars()
+                    | androidx.core.view.WindowInsetsCompat.Type.displayCutout());
+            androidx.core.graphics.Insets ime = windowInsets.getInsets(androidx.core.view.WindowInsetsCompat.Type.ime());
+            view.setPadding(bars.left, bars.top, bars.right, ime.bottom);
+            sv.setPadding(sv.getPaddingLeft(), sv.getPaddingTop(), sv.getPaddingRight(), bars.bottom + dp(32));
+            return androidx.core.view.WindowInsetsCompat.CONSUMED;
         });
         setContentView(root);
     }
@@ -1681,13 +1679,17 @@ public class MainActivity extends Activity {
 
     View menuTile(String icon, String label, int color, int textColor, View.OnClickListener l) {
         LinearLayout t = new LinearLayout(this); t.setOrientation(LinearLayout.VERTICAL); t.setGravity(Gravity.CENTER);
+        t.setMinimumHeight(dp(isPhone() ? 104 : 118));
+        t.setPadding(dp(10), dp(12), dp(10), dp(12));
         GradientDrawable g = new GradientDrawable(); g.setColor(color); g.setCornerRadius(dp(16)); g.setStroke(dp(1), 0xFFDCE5EF);
         android.graphics.drawable.RippleDrawable rp = new android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(0x220F172A), g, null);
-        t.setBackground(new android.graphics.drawable.InsetDrawable(rp, dp(4), dp(4), dp(4), dp(4))); t.setElevation(dp(1));
-        TextView ic = new TextView(this); ic.setText(icon); ic.setTextSize(30); ic.setGravity(Gravity.CENTER);
-        TextView tx = new TextView(this); tx.setText(label); tx.setTextSize(15); tx.setTypeface(null, android.graphics.Typeface.BOLD); tx.setTextColor(textColor); tx.setGravity(Gravity.CENTER); tx.setPadding(dp(4), dp(2), dp(4), 0);
-        if (isTvDevice()) { ic.setTextSize(44); tx.setTextSize(22); }
-        t.addView(ic); t.addView(tx); t.setClickable(true); t.setFocusable(true); t.setOnClickListener(l);
+        t.setBackground(new android.graphics.drawable.InsetDrawable(rp, dp(4), dp(4), dp(4), dp(4))); t.setElevation(dp(2));
+        TextView ic = new TextView(this); ic.setText(icon); ic.setTextSize(30); ic.setGravity(Gravity.CENTER); ic.setPadding(0, 0, 0, dp(4));
+        TextView tx = new TextView(this); tx.setText(label); tx.setTypeface(null, android.graphics.Typeface.BOLD); tx.setTextColor(textColor); tx.setGravity(Gravity.CENTER);
+        tx.setMaxLines(2); tx.setMinLines(2); tx.setPadding(dp(4), 0, dp(4), 0);
+        tx.setAutoSizeTextTypeUniformWithConfiguration(11, isTvDevice() ? 22 : 15, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
+        if (isTvDevice()) { ic.setTextSize(44); }
+        t.addView(ic); t.addView(tx, new LinearLayout.LayoutParams(-1, -2)); t.setClickable(true); t.setFocusable(true); t.setOnClickListener(l);
         t.setOnFocusChangeListener((view, focused) -> {
             GradientDrawable state = new GradientDrawable();
             state.setColor(color); state.setCornerRadius(dp(16)); state.setStroke(dp(focused ? 4 : 1), focused ? Color.WHITE : 0xFFDCE5EF); t.setBackground(state);
