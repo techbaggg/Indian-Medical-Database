@@ -158,6 +158,22 @@ public class MainActivity extends Activity {
         body.addView(tv("For reference and educational purposes only. Not actual medical advice, diagnosis, or treatment. Always consult a qualified physician or registered medical practitioner before administering any medicine.", 13));
 
         // Full Developer & Contact Details on Main Screen
+        body.addView(section("Share & Feedback"));
+        LinearLayout shareRow = new LinearLayout(this);
+        shareRow.setOrientation(LinearLayout.HORIZONTAL);
+        shareRow.setWeightSum(2f);
+        Button homeShareBtn = styledBtn("📤 Share App", 0xFF00796B);
+        homeShareBtn.setOnClickListener(v -> shareApp());
+        Button homeRateBtn = styledBtn("⭐ Rate Your App", 0xFFD97706);
+        homeRateBtn.setOnClickListener(v -> openPlayStoreRating());
+        LinearLayout.LayoutParams srLp1 = new LinearLayout.LayoutParams(0, -2, 1f); srLp1.setMarginEnd(dp(6));
+        LinearLayout.LayoutParams srLp2 = new LinearLayout.LayoutParams(0, -2, 1f); srLp2.setMarginStart(dp(6));
+        shareRow.addView(homeShareBtn, srLp1);
+        shareRow.addView(homeRateBtn, srLp2);
+        LinearLayout.LayoutParams srWrap = new LinearLayout.LayoutParams(-1, -2);
+        srWrap.setMargins(0, dp(4), 0, dp(10));
+        body.addView(shareRow, srWrap);
+
         body.addView(section("Developer & Contact Information"));
         body.addView(mainContactBox());
     }
@@ -209,6 +225,21 @@ public class MainActivity extends Activity {
         checkUpdateBtn.setCompoundDrawablePadding(dp(8));
         checkUpdateBtn.setOnClickListener(v -> AppUpdateHelper.openPlayStoreListing(this));
         body.addView(checkUpdateBtn);
+
+        LinearLayout haShareRow = new LinearLayout(this);
+        haShareRow.setOrientation(LinearLayout.HORIZONTAL);
+        haShareRow.setWeightSum(2f);
+        Button haShareBtn = styledBtn("📤 Share App", 0xFF00796B);
+        haShareBtn.setOnClickListener(v -> shareApp());
+        Button haRateBtn = styledBtn("⭐ Rate Your App", 0xFF1E3A8A);
+        haRateBtn.setOnClickListener(v -> openPlayStoreRating());
+        LinearLayout.LayoutParams haLp1 = new LinearLayout.LayoutParams(0, -2, 1f); haLp1.setMarginEnd(dp(6));
+        LinearLayout.LayoutParams haLp2 = new LinearLayout.LayoutParams(0, -2, 1f); haLp2.setMarginStart(dp(6));
+        haShareRow.addView(haShareBtn, haLp1);
+        haShareRow.addView(haRateBtn, haLp2);
+        LinearLayout.LayoutParams haWrap = new LinearLayout.LayoutParams(-1, -2);
+        haWrap.setMargins(0, dp(8), 0, dp(8));
+        body.addView(haShareRow, haWrap);
         body.addView(tv("Indian Medical Database is an offline medical reference and educational tool providing comprehensive details on Indian medicines, chemical compositions, therapeutic classes, therapeutic indications, side-effects, and retail prices in Indian Rupees (₹).", 14));
 
         body.addView(section("How to Search"));
@@ -1508,13 +1539,80 @@ public class MainActivity extends Activity {
 
     void syncBack() {
         if (Build.VERSION.SDK_INT < 33) return;
-        boolean need = !(screenKind == 0);
-        if (need && backCb == null) backCb = BackCompat.register(this, this::showHome);
-        else if (!need && backCb != null) { BackCompat.unregister(this, backCb); backCb = null; }
+        if (backCb == null) backCb = BackCompat.register(this, this::handleBackAction);
+    }
+
+    void handleBackAction() {
+        if (screenKind != 0) {
+            showHome();
+            return;
+        }
+        new AlertDialog.Builder(this)
+                .setTitle("Exit App")
+                .setMessage("Do you want to exit DrGenZ Indian Medical Database?")
+                .setPositiveButton("Exit", (dialog, which) -> finish())
+                .setNegativeButton("Cancel", null)
+                .show();
     }
 
     @Override public void onBackPressed() {
-        if (screenKind == 0) super.onBackPressed(); else showHome();
+        handleBackAction();
+    }
+
+    void shareApp() {
+        String shareText = "Check out DrGenZ Indian Medical Database — offline lookup for 2,50,000+ Indian medicines, salt compositions, MRP prices, and drug contraindications:\n"
+                + "https://play.google.com/store/apps/details?id=" + getPackageName();
+        Intent sendIntent = new Intent(Intent.ACTION_SEND);
+        sendIntent.setType("text/plain");
+        sendIntent.putExtra(Intent.EXTRA_SUBJECT, "DrGenZ Indian Medical Database");
+        sendIntent.putExtra(Intent.EXTRA_TEXT, shareText);
+        try {
+            startActivity(Intent.createChooser(sendIntent, "Share App via"));
+        } catch (ActivityNotFoundException ignored) {
+            toast("No sharing app found");
+        }
+    }
+
+    void openPlayStoreRating() {
+        String pkg = getPackageName();
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + pkg)));
+        } catch (ActivityNotFoundException e) {
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW,
+                        Uri.parse("https://play.google.com/store/apps/details?id=" + pkg)));
+            } catch (ActivityNotFoundException ignored) {
+                toast("Unable to open Google Play Store");
+            }
+        }
+    }
+
+    void trackLookupForInAppReview() {
+        try {
+            android.content.SharedPreferences sp = getSharedPreferences("review_prefs", MODE_PRIVATE);
+            if (sp.getBoolean("review_prompted", false)) return;
+            int count = sp.getInt("lookup_count", 0) + 1;
+            sp.edit().putInt("lookup_count", count).apply();
+            if (count >= 5) {
+                sp.edit().putBoolean("review_prompted", true).apply();
+                triggerInAppReviewIfEligible();
+            }
+        } catch (Throwable ignored) { }
+    }
+
+    void triggerInAppReviewIfEligible() {
+        try {
+            com.google.android.play.core.review.ReviewManager manager =
+                    com.google.android.play.core.review.ReviewManagerFactory.create(this);
+            com.google.android.gms.tasks.Task<com.google.android.play.core.review.ReviewInfo> request =
+                    manager.requestReviewFlow();
+            request.addOnCompleteListener(task -> {
+                if (task.isSuccessful() && !isFinishing() && !isDestroyed()) {
+                    com.google.android.play.core.review.ReviewInfo reviewInfo = task.getResult();
+                    manager.launchReviewFlow(this, reviewInfo);
+                }
+            });
+        } catch (Throwable ignored) { }
     }
 
     @Override protected void onActivityResult(int r, int code, Intent data) {
@@ -1815,6 +1913,7 @@ public class MainActivity extends Activity {
     void openCard(final String name, final Map<String, String> rec0, final PriceItem p0) {
         askWarmTts();
         VoiceHelper.recordUsage(this, name);
+        trackLookupForInAppReview();
         catalogExec.execute(() -> {
             Map<String, String> rec = rec0; PriceItem p = p0; int same = 0; double lo = 0, hi = 0;
             try {

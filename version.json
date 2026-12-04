@@ -1,8 +1,8 @@
 {
-  "latestVersionCode": 69,
+  "latestVersionCode": 70,
   "minRequiredVersionCode": 40,
-  "versionName": "1.8.48",
-  "updateMessage": "A new version of Indian Medical Database is available with responsive auto-sizing home tiles and improved bottom navigation bar spacing on Android 15+.",
+  "versionName": "1.8.49",
+  "updateMessage": "A new version of Indian Medical Database is available with Share App, Rate Your App, Google Play In-App Review, and Exit Confirmation support.",
   "playStoreUrl": "https://play.google.com/store/apps/details?id=com.drgenz.meddb",
   "websiteUrl": "https://drgenz.info"
 }
